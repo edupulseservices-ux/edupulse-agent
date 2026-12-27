@@ -1,0 +1,36 @@
+# Local data, database, uploaded user files, and backups
+data/
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+backups/
+
+# Model weights and checkpoints (keep large weights outside Git)
+models/
+checkpoints/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.npz
+
+# Python environment and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets and local config
+.env
+.env.local
+*.pem
+*.key
+
+# OS artifacts
+.DS_Store
+Thumbs.db
