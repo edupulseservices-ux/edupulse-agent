@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Iterator, Optional
@@ -71,6 +72,23 @@ class EduPulseInferenceEngine:
             path = Path(model_dir)
             if not path.is_absolute():
                 path = Path(__file__).resolve().parents[1] / path
+            prefer_quant = os.environ.get("EDUPULSE_QUANT", "q4").strip().lower()
+            has_meta = (path / "config.json").is_file() and (path / "tokenizer.json").is_file()
+            if has_meta:
+                from edupulse_inference.quantized_kernel import load_kernel
+
+                if load_kernel(auto_compile=False) is not None:
+                    # Prefer ultra-compact Q4 AVX2 (~280 MB for 0.5B, ~900 MB for 1.5B) unless EDUPULSE_QUANT=q8
+                    if prefer_quant != "q8" and (path / "model_q4.epq").is_file():
+                        from edupulse_inference.q4_engine import EduPulseQ4Engine
+
+                        q4_engine = EduPulseQ4Engine(path)
+                        return cls(mode=q4_engine.mode, hf_engine=q4_engine)
+                    if (path / "model_q8.epq").is_file():
+                        from edupulse_inference.q8_engine import EduPulseQ8Engine
+
+                        q8_engine = EduPulseQ8Engine(path)
+                        return cls(mode=q8_engine.mode, hf_engine=q8_engine)
             if (path / "model.safetensors").is_file() and (path / "config.json").is_file() and (path / "tokenizer.json").is_file():
                 from edupulse_inference.safetensors_engine import EduPulseSafeTensorsEngine
 
@@ -133,50 +151,80 @@ class EduPulseInferenceEngine:
     def generate(self, prompt: str, **kwargs) -> str:
         return "".join(self.generate_stream(prompt, **kwargs))
 
+    def _route_explicit_tool(self, last_user: str) -> Optional[str]:
+        """Return JSON tool/final action string for deterministic commands, else None."""
+        if last_user.startswith("Tool result"):
+            snippet = last_user.split(":", 1)[1].strip() if ":" in last_user else last_user
+            return json.dumps({"type": "final", "text": f"Tool result:\n{snippet[:1500]}"})
+
+        lower = last_user.lower()
+        calc_match = re.search(
+            r"(?:calculate|compute|what\s+is|solve|math)\s*[:=]?\s*([0-9+\-*/().%\s]+)",
+            last_user,
+            re.I,
+        )
+        if calc_match:
+            expr = calc_match.group(1).strip().rstrip("?.!")
+            if expr and any(op in expr for op in "+-*/%"):
+                return json.dumps({"type": "tool", "name": "calculator", "arguments": {"expression": expr}})
+
+        if lower.startswith(("search ", "find ")):
+            query = last_user.split(" ", 1)[1].strip()
+            return json.dumps({"type": "tool", "name": "local_search", "arguments": {"query": query, "limit": 4}})
+
+        if lower in ("list docs", "list documents", "show documents", "show docs"):
+            return json.dumps({"type": "tool", "name": "list_documents", "arguments": {}})
+
+        note_match = re.match(r"save\s+note\s+([^:]+):\s*(.+)", last_user, re.I | re.S)
+        if note_match:
+            return json.dumps(
+                {
+                    "type": "tool",
+                    "name": "save_note",
+                    "arguments": {
+                        "title": note_match.group(1).strip()[:100],
+                        "content": note_match.group(2).strip()[:3000],
+                    },
+                }
+            )
+        return None
+
+    def can_stream_direct(self, messages: list[dict[str, str]]) -> bool:
+        """True when this request goes straight to our neural streaming engine."""
+        if self.mode not in ("safetensors_numpy", "q8_avx2_c", "q8_c", "q4_avx2_c", "q4_c"):
+            return False
+        if self.hf_engine is None or not hasattr(self.hf_engine, "chat_stream"):
+            return False
+        last_user = ""
+        for msg in reversed(messages):
+            if msg.get("role") == "user":
+                last_user = msg.get("content", "").strip()
+                break
+        return self._route_explicit_tool(last_user) is None
+
+    def chat_stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        temperature: float = 0.2,
+        stop_event=None,
+    ) -> Iterator[str]:
+        """Yield live text deltas from our native Q4/Q8 engine."""
+        yield from self.hf_engine.chat_stream(
+            messages, temperature=temperature, max_new_tokens=256, stop_event=stop_event
+        )
+
     def chat(self, messages: list[dict[str, str]], *, temperature: float = 0.2) -> str:
-        if self.mode == "safetensors_numpy" and self.hf_engine is not None:
-            # Handle explicit tool commands cleanly & reliably; route everything else
-            # through the real neural SafeTensors model running in pure NumPy.
+        if self.mode in ("safetensors_numpy", "q8_avx2_c", "q8_c", "q4_avx2_c", "q4_c") and self.hf_engine is not None:
             last_user = ""
             for msg in reversed(messages):
                 if msg.get("role") == "user":
                     last_user = msg.get("content", "").strip()
                     break
 
-            if last_user.startswith("Tool result"):
-                snippet = last_user.split(":", 1)[1].strip() if ":" in last_user else last_user
-                return json.dumps({"type": "final", "text": f"Tool result:\n{snippet[:1500]}"})
-
-            lower = last_user.lower()
-            calc_match = re.search(
-                r"(?:calculate|compute|what\s+is|solve|math)\s*[:=]?\s*([0-9+\-*/().%\s]+)",
-                last_user,
-                re.I,
-            )
-            if calc_match:
-                expr = calc_match.group(1).strip().rstrip("?.!")
-                if expr and any(op in expr for op in "+-*/%"):
-                    return json.dumps({"type": "tool", "name": "calculator", "arguments": {"expression": expr}})
-
-            if lower.startswith(("search ", "find ")):
-                query = last_user.split(" ", 1)[1].strip()
-                return json.dumps({"type": "tool", "name": "local_search", "arguments": {"query": query, "limit": 4}})
-
-            if lower in ("list docs", "list documents", "show documents", "show docs"):
-                return json.dumps({"type": "tool", "name": "list_documents", "arguments": {}})
-
-            note_match = re.match(r"save\s+note\s+([^:]+):\s*(.+)", last_user, re.I | re.S)
-            if note_match:
-                return json.dumps(
-                    {
-                        "type": "tool",
-                        "name": "save_note",
-                        "arguments": {
-                            "title": note_match.group(1).strip()[:100],
-                            "content": note_match.group(2).strip()[:3000],
-                        },
-                    }
-                )
+            routed = self._route_explicit_tool(last_user)
+            if routed is not None:
+                return routed
 
             answer = self.hf_engine.chat(messages, temperature=temperature, max_new_tokens=256)
             return json.dumps({"type": "final", "text": answer or "(no output generated)"})

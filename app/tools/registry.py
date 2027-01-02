@@ -22,7 +22,10 @@ from app.tools.local_search import make_local_search_handler
 
 
 def build_tool_registry(
-    *, db_path: Optional[Path] = None, files_dir: Optional[Path] = None
+    *,
+    db_path: Optional[Path] = None,
+    files_dir: Optional[Path] = None,
+    conversation_id: Optional[str] = None,
 ) -> dict[str, dict[str, Any]]:
     return {
         "calculator": {
@@ -34,25 +37,25 @@ def build_tool_registry(
             "confirmation_required": False,
         },
         "local_search": {
-            "description": "Search uploaded local documents using SQLite FTS5 keyword search and return passages with filename and section.",
+            "description": "Search this chat's attached documents and the local library using SQLite FTS5 keyword search.",
             "schema": LocalSearchArgs,
-            "handler": make_local_search_handler(db_path=db_path),
+            "handler": make_local_search_handler(db_path=db_path, conversation_id=conversation_id),
             "timeout_seconds": 5.0,
             "permission": "read_only",
             "confirmation_required": False,
         },
         "list_documents": {
-            "description": "List locally uploaded documents and their IDs, sizes, and chunk counts.",
+            "description": "List files attached to this chat and global library documents.",
             "schema": ListDocumentsArgs,
-            "handler": make_list_documents_handler(db_path=db_path),
+            "handler": make_list_documents_handler(db_path=db_path, conversation_id=conversation_id),
             "timeout_seconds": 3.0,
             "permission": "read_only",
             "confirmation_required": False,
         },
         "read_document": {
-            "description": "Read a bounded excerpt of an uploaded local document by its file_id.",
+            "description": "Read a bounded excerpt of a document by its file_id (isolated to this chat or global library).",
             "schema": ReadDocumentArgs,
-            "handler": make_read_document_handler(db_path=db_path),
+            "handler": make_read_document_handler(db_path=db_path, conversation_id=conversation_id),
             "timeout_seconds": 3.0,
             "permission": "read_only",
             "confirmation_required": False,

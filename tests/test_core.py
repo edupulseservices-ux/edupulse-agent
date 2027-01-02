@@ -53,6 +53,28 @@ def test_db_ordering_and_cascade_delete(tmp_path):
         assert remaining == 0
 
 
+def test_db_migrates_legacy_documents_table(tmp_path):
+    db_path = tmp_path / "legacy.sqlite3"
+    with connect(db_path) as conn:
+        conn.execute(
+            """
+            CREATE TABLE documents (
+                id TEXT PRIMARY KEY,
+                original_filename TEXT NOT NULL,
+                stored_filename TEXT NOT NULL,
+                content_type TEXT NOT NULL,
+                size_bytes INTEGER NOT NULL,
+                chunk_count INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            )
+            """
+        )
+    initialize(db_path)
+    with connect(db_path) as conn:
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(documents)").fetchall()}
+        assert "conversation_id" in cols
+
+
 def test_document_ingestion_fts5_search_and_delete(tmp_path):
     db_path = tmp_path / "docs.sqlite3"
     files_dir = tmp_path / "files"

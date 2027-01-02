@@ -3,184 +3,192 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EduPulse Agent</title>
+  <title>Noodle — Workspace | EduPulse Technologies</title>
   <link rel="icon" type="image/png" href="/static/edupulse-logo.png" />
   <style>
     :root {
-      --bg: #171718;
-      --sidebar: #1f1f21;
-      --surface: #252528;
-      --surface-hover: #2d2d31;
-      --surface-elev: #2b2b2f;
-      --border: #343439;
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --text: #ececef;
-      --text-dim: #a1a1aa;
-      --text-muted: #71717a;
-      --blue: #4f8ef7;
-      --rose: #e06c75;
-      --green: #4ade80;
-      --emerald: #34d399;
-      --amber: #f5b942;
-      --violet: #a78bfa;
-      --danger: #f87171;
-      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+      --white: #f2f4f1;
+      --paper: #e8ebe6;
+      --pure: #f9faf8;
+      --carbon: #202623;
+      --night: #090e13;
+      --ink-2: #5a625e;
+      --ink-3: #838b87;
+      --blue: #234ae8;
+      --coral: #c44d40;
+      --coral-ink: #a83a2e;
+      --green: #406b5b;
+      --hair: rgba(32, 38, 35, 0.16);
+      --hair-soft: rgba(32, 38, 35, 0.08);
+      --font-sans: "Segoe UI Variable Display", "Bahnschrift", "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", ui-monospace, "SF Mono", Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * { box-sizing: border-box; }
+    *, *::before, *::after { box-sizing: border-box; }
     html, body { height: 100%; margin: 0; }
     body {
       font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--text);
+      background: var(--white);
+      color: var(--carbon);
       display: flex;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      font-size: 16px;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font-family: inherit; }
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
     }
 
-    /* Scrollbars */
+    /* Hairline scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+    ::-webkit-scrollbar-thumb { background: rgba(32, 38, 35, 0.16); }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(32, 38, 35, 0.32); }
 
-    /* Sidebar */
+    /* ── Left Editorial Sidebar ── */
     .sidebar {
-      width: 260px;
+      width: 268px;
       flex-shrink: 0;
-      background: var(--sidebar);
-      border-right: 1px solid var(--border-soft);
+      background: var(--paper);
+      border-right: 1px solid var(--hair);
       display: flex;
       flex-direction: column;
-      padding: 14px 12px;
-      gap: 14px;
-      transition: width 0.2s ease, padding 0.2s ease, opacity 0.2s ease;
+      transition: width 0.25s var(--ease), border-color 0.25s ease;
     }
     .sidebar.collapsed {
       width: 0;
-      padding: 0;
       overflow: hidden;
-      border-right: none;
-      opacity: 0;
+      border-right-color: transparent;
     }
-    .sidebar-top {
+    .side-top {
+      height: 60px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--hair);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 4px 6px;
+      flex-shrink: 0;
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 9px;
-      font-weight: 600;
-      font-size: 16px;
-      letter-spacing: -0.2px;
-      min-width: 0;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.015em;
     }
-    .brand-logo-wrap {
-      background: #ffffff;
-      border-radius: 9px;
-      padding: 2px 6px;
-      display: flex;
+    .brand-mark {
+      color: var(--carbon);
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      height: 36px;
-      width: 156px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
     }
-    .brand-logo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 46% 50%;
-      transform: scale(1.22);
-      display: block;
-    }
-    .brand-avatar-img {
-      width: 28px;
-      height: 28px;
-      border-radius: 99px;
-      background: #ffffff;
-      object-fit: cover;
-      object-position: 28% 50%;
-      flex-shrink: 0;
-      border: 1px solid rgba(255,255,255,0.18);
+    .brand span.sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-2);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
     }
     .icon-btn {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
-      border: none;
       background: transparent;
-      color: var(--text-dim);
+      border: 1px solid transparent;
+      color: var(--ink-2);
       display: grid;
       place-items: center;
       cursor: pointer;
       padding: 0;
+      transition: border-color 0.18s ease, color 0.18s ease;
     }
-    .icon-btn:hover { background: var(--surface-hover); color: var(--text); }
+    .icon-btn:hover { border-color: var(--hair); color: var(--carbon); }
 
-    .nav-group { display: flex; flex-direction: column; gap: 2px; }
-    .nav-label {
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--text-muted);
-      padding: 6px 10px 4px;
-      letter-spacing: 0.2px;
+    .side-actions {
+      padding: 14px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 1px solid var(--hair-soft);
     }
+    .btn-new {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--carbon);
+      color: var(--white);
+      border: 1px solid var(--carbon);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 6px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-new:hover { background: var(--blue); border-color: var(--blue); }
+
     .nav-item {
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
       width: 100%;
       padding: 8px 10px;
-      border-radius: 9px;
-      border: none;
       background: transparent;
-      color: var(--text-dim);
-      font-size: 13.5px;
-      font-family: inherit;
+      border: 1px solid transparent;
+      color: var(--ink-2);
+      font-size: 13px;
       cursor: pointer;
       text-align: left;
+      transition: color 0.18s ease, background 0.18s ease;
     }
-    .nav-item:hover { background: var(--surface-hover); color: var(--text); }
-    .nav-item.active { background: var(--surface-elev); color: var(--text); }
-    .nav-item .count-pill {
-      margin-left: auto;
-      font-size: 11px;
-      color: var(--text-muted);
-      background: rgba(255,255,255,0.06);
-      padding: 1px 6px;
-      border-radius: 99px;
+    .nav-item:hover { color: var(--carbon); background: rgba(32, 38, 35, 0.045); }
+    .nav-item .pill-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
     }
 
+    .side-label {
+      padding: 14px 18px 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
     .conv-scroll {
       flex: 1;
       overflow-y: auto;
+      padding: 0 10px 10px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      min-height: 0;
     }
     .conv-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--hair-soft);
       cursor: pointer;
       font-size: 13px;
-      color: var(--text-dim);
-      border: 1px solid transparent;
+      color: var(--ink-2);
+      transition: background 0.16s ease, color 0.16s ease, padding-left 0.18s var(--ease);
     }
-    .conv-row:hover { background: var(--surface-hover); color: var(--text); }
+    .conv-row:hover { color: var(--carbon); background: rgba(32, 38, 35, 0.04); padding-left: 14px; }
     .conv-row.active {
-      background: var(--surface-elev);
-      color: var(--text);
-      border-color: var(--border-soft);
+      color: var(--carbon);
+      font-weight: 500;
+      border-left: 2px solid var(--blue);
+      padding-left: 10px;
+      background: rgba(35, 74, 232, 0.055);
     }
     .conv-title {
       flex: 1;
@@ -190,541 +198,814 @@
     }
     .conv-del {
       opacity: 0;
-      border: none;
       background: transparent;
-      color: var(--text-muted);
+      border: none;
+      color: var(--ink-3);
       cursor: pointer;
       padding: 2px 4px;
-      border-radius: 5px;
-      font-size: 12px;
+      font-size: 14px;
     }
     .conv-row:hover .conv-del { opacity: 1; }
-    .conv-del:hover { color: var(--danger); background: rgba(248,113,113,0.12); }
+    .conv-del:hover { color: var(--coral-ink); }
 
-    .sidebar-footer {
-      border-top: 1px solid var(--border-soft);
-      padding-top: 10px;
+    .side-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--hair);
       display: flex;
       align-items: center;
-      gap: 9px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-    .avatar-circle {
-      width: 28px;
-      height: 28px;
-      border-radius: 99px;
-      background: #273244;
-      color: #93c5fd;
-      font-weight: 600;
-      font-size: 12px;
-      display: grid;
-      place-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink-2);
       flex-shrink: 0;
     }
-    .footer-meta { min-width: 0; flex: 1; }
-    .footer-meta strong { display: block; color: var(--text-dim); font-weight: 500; font-size: 12px; }
-    .footer-meta span {
+    .side-foot img {
+      width: 24px;
+      height: 24px;
+      object-fit: cover;
+      object-position: 28% 50%;
+      background: #fff;
+      border: 1px solid var(--hair);
+      flex-shrink: 0;
+    }
+    .side-foot-meta { min-width: 0; flex: 1; }
+    .side-foot-meta strong { display: block; color: var(--carbon); font-size: 11.5px; font-weight: 500; }
+    .side-foot-meta span {
       display: block;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      font-size: 10.5px;
     }
 
-    /* Main Workspace */
+    /* ── Main Reading & Conversation Column ── */
     .main {
       flex: 1;
       min-width: 0;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
+      background: var(--white);
       position: relative;
     }
 
     .topbar {
-      height: 54px;
-      padding: 0 20px;
+      height: 60px;
+      padding: 0 clamp(12px, 2.2vw, 28px);
+      border-bottom: 1px solid var(--hair);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       flex-shrink: 0;
+      background: rgba(242, 244, 241, 0.92);
+      backdrop-filter: blur(10px);
+      overflow: hidden;
     }
     .topbar-left, .topbar-right {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
     }
-    .model-pill {
+    .topbar-left { flex-shrink: 1; overflow: hidden; }
+    .model-status {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 14px;
+      font-size: 13px;
+      color: var(--carbon);
       font-weight: 500;
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 9px;
-      background: transparent;
-      border: 1px solid transparent;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .status-dot {
       width: 7px;
       height: 7px;
-      border-radius: 99px;
-      background: var(--amber);
-      display: inline-block;
+      border-radius: 50%;
+      background: var(--coral);
+      flex-shrink: 0;
     }
-    .status-dot.ok { background: var(--green); box-shadow: 0 0 8px rgba(74, 222, 128, 0.45); }
-    .top-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-dim);
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 99px;
-      padding: 5px 12px;
-      cursor: pointer;
-      font-family: inherit;
+    .status-dot.ok { background: var(--green); }
+    .runtime-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: var(--ink-2);
+      padding: 3px 8px;
+      border: 1px solid var(--hair);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .top-pill:hover { background: var(--surface-hover); color: var(--text); }
-    .top-pill.danger:hover { color: var(--danger); border-color: rgba(248,113,113,0.4); }
+    body.preview-open .runtime-tag { display: none; }
+    .top-link {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      padding: 5px 8px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    .top-link:hover { color: var(--blue); border-color: var(--blue); }
+    .top-link.danger:hover { color: var(--coral-ink); border-color: var(--coral); }
+    @media (max-width: 720px) { .runtime-tag { display: none; } }
 
-    /* Center Stage (Hero + Messages) */
+    /* Scrollable stage */
     .stage {
       flex: 1;
       overflow-y: auto;
+      padding: 0 clamp(18px, 4vw, 48px) 24px;
       display: flex;
       flex-direction: column;
-      padding: 0 24px 20px;
       min-height: 0;
     }
+
+    /* Empty Hero State */
     .hero {
       margin: auto;
       width: 100%;
       max-width: 780px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 28px;
-      padding: 24px 0 36px;
+      padding: 28px 0 36px;
     }
-    .hero-banner {
-      display: inline-flex;
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 18px;
+      display: flex;
       align-items: center;
-      gap: 9px;
-      padding: 8px 18px;
-      border-radius: 99px;
-      background: linear-gradient(90deg, rgba(59,130,246,0.16), rgba(99,102,241,0.16));
-      border: 1px solid rgba(99,102,241,0.32);
-      color: #c7d2fe;
-      font-size: 12.5px;
-      font-weight: 500;
+      gap: 10px;
     }
     .hero h1 {
-      margin: 0;
-      font-family: var(--font-serif);
+      margin: 0 0 18px;
+      font-size: clamp(40px, 6vw, 76px);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
       font-weight: 400;
-      font-size: clamp(32px, 4.2vw, 44px);
-      letter-spacing: -0.4px;
-      color: #f4f4f5;
-      text-align: center;
+      color: var(--carbon);
+      text-wrap: balance;
     }
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 12px;
+    .hero-sub {
+      margin: 0 0 34px;
+      font-size: 16.5px;
+      color: var(--ink-2);
+      max-width: 54ch;
+      line-height: 1.55;
+    }
+    .starter-table {
+      border-top: 1px solid var(--carbon);
+    }
+    .starter-row {
       width: 100%;
-    }
-    @media (max-width: 980px) {
-      .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    .quick-card {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 16px 14px;
-      height: 112px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      align-items: flex-start;
-      cursor: pointer;
-      color: var(--text);
-      font-family: inherit;
-      text-align: left;
-      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-    }
-    .quick-card:hover {
-      background: var(--surface-hover);
-      border-color: rgba(255,255,255,0.16);
-      transform: translateY(-2px);
-    }
-    .quick-card span { font-size: 13px; font-weight: 500; color: #e4e4e7; }
-    .qc-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--hair);
+      padding: 15px 0;
       display: grid;
-      place-items: center;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      color: var(--carbon);
+      text-align: left;
+      transition: padding-left 0.22s var(--ease), color 0.18s ease;
     }
+    .starter-row:hover { padding-left: 8px; color: var(--blue); }
+    .starter-row .s-idx { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+    .starter-row .s-label { font-size: 16px; }
+    .starter-row .s-arr { font-size: 15px; color: var(--ink-2); }
+    .starter-row:hover .s-arr { color: var(--blue); }
 
-    /* Conversation thread */
+    /* Conversation Thread */
     .thread {
       width: 100%;
       max-width: 780px;
       margin: 0 auto;
-      padding: 12px 0 24px;
+      padding: 18px 0 28px;
       display: flex;
       flex-direction: column;
+    }
+    .turn {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--hair-soft);
+      display: grid;
+      grid-template-columns: 92px 1fr;
       gap: 20px;
+      align-items: start;
     }
-    .msg {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-width: 100%;
+    @media (max-width: 640px) { .turn { grid-template-columns: 1fr; gap: 8px; } }
+    .turn-role {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      padding-top: 4px;
     }
-    .msg.user { align-items: flex-end; }
-    .msg.assistant { align-items: flex-start; }
-    .msg-bubble {
-      padding: 12px 16px;
-      border-radius: 16px;
+    .turn.user .turn-role { color: var(--carbon); font-weight: 600; }
+    .turn.assistant .turn-role { color: var(--blue); font-weight: 600; }
+    .turn-body {
+      font-size: 16.5px;
       line-height: 1.62;
-      font-size: 14.5px;
+      color: var(--carbon);
       white-space: pre-wrap;
       word-break: break-word;
+      max-width: 66ch;
     }
-    .msg.user .msg-bubble {
-      background: var(--surface-elev);
-      border: 1px solid var(--border-soft);
-      color: #f4f4f5;
-      max-width: 78%;
-      border-bottom-right-radius: 6px;
-    }
-    .msg.assistant .msg-bubble {
-      background: transparent;
-      color: #e4e4e7;
-      padding: 4px 2px;
-      max-width: 96%;
-    }
-    .msg-author {
+    .turn.user .turn-body { font-weight: 450; }
+    .turn-meta {
+      margin-top: 10px;
       display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
+      flex-wrap: wrap;
+      gap: 8px;
     }
-    .tool-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-    .chip {
-      font-size: 11.5px;
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 7px;
-      padding: 3px 8px;
-      color: var(--text-dim);
+    .meta-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+      border: 1px solid var(--hair);
+      background: var(--pure);
+      padding: 2px 7px;
     }
 
-    /* Thinking indicator */
+    /* Thinking indicator with spinning 3D Noodle mesh */
     .thinking-row {
-      display: flex;
+      padding: 20px 0;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 20px;
       align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--text-dim);
-      padding: 6px 2px;
+      color: var(--carbon);
+      font-family: var(--font-mono);
+      font-size: 12px;
     }
-    .pulse-dots { display: inline-flex; gap: 4px; }
-    .pulse-dots i {
-      width: 6px; height: 6px; border-radius: 99px;
+    .thinking-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .noodle-spinner {
+      width: 56px;
+      height: 56px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .thinking-label {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--carbon);
+      animation: noodleBreathe 2.1s ease-in-out infinite;
+    }
+    .thinking-elapsed {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-2);
+    }
+    @keyframes noodleBreathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .stream-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 1.05em;
       background: var(--blue);
-      animation: bounce 1.2s infinite ease-in-out;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      animation: noodleBlink 0.9s steps(2, start) infinite;
     }
-    .pulse-dots i:nth-child(2) { animation-delay: 0.16s; }
-    .pulse-dots i:nth-child(3) { animation-delay: 0.32s; }
-    @keyframes bounce {
-      0%, 80%, 100% { transform: scale(0.55); opacity: 0.4; }
-      40% { transform: scale(1); opacity: 1; }
+    @keyframes noodleBlink {
+      to { opacity: 0; }
     }
 
-    /* Confirmation Card */
+    /* Confirmation gate banner */
     .confirm-wrap {
       width: 100%;
       max-width: 780px;
       margin: 0 auto 12px;
-      padding: 0 24px;
+      padding: 0 clamp(18px, 4vw, 48px);
     }
     .confirm-card {
-      background: #272013;
-      border: 1px solid rgba(245, 185, 66, 0.45);
-      border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 13px;
+      border: 1px solid var(--blue);
+      background: #eef2fd;
+      padding: 16px 18px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
+      font-size: 13.5px;
     }
     .confirm-card pre {
       margin: 0;
-      background: rgba(0,0,0,0.35);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
+      background: var(--white);
+      border: 1px solid var(--hair);
       padding: 10px;
+      font-family: var(--font-mono);
       font-size: 12px;
-      overflow-x: auto;
       white-space: pre-wrap;
+      overflow-x: auto;
     }
 
-    /* Floating Composer */
+    /* ── Composer Dock (sharp architectural form) ── */
     .composer-dock {
-      padding: 0 24px 18px;
+      border-top: 1px solid var(--hair);
+      background: var(--white);
+      padding: 14px clamp(18px, 4vw, 48px) 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
     }
-    .composer-card {
+    .composer-inner {
       width: 100%;
       max-width: 780px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 10px 12px 10px 14px;
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
       display: flex;
       flex-direction: column;
       gap: 8px;
-      transition: border-color 0.15s ease;
     }
-    .composer-card:focus-within { border-color: rgba(255,255,255,0.22); }
-    .composer-top {
+
+    /* Per-chat attached files bar */
+    .attachments-bar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
-      padding: 0 2px 4px;
-      border-bottom: 1px solid var(--border-soft);
     }
-    .mini-pill {
+    .att-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11.5px;
-      color: var(--text-dim);
-      background: rgba(255,255,255,0.05);
-      border: 1px solid transparent;
-      border-radius: 99px;
-      padding: 3px 10px;
-      cursor: pointer;
-      font-family: inherit;
+      gap: 8px;
+      border: 1px solid var(--carbon);
+      background: var(--pure);
+      padding: 4px 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--carbon);
     }
-    .mini-pill:hover { background: rgba(255,255,255,0.1); color: var(--text); }
-    .composer-textarea {
+    .att-chip .att-scope {
+      color: var(--blue);
+      font-size: 10px;
+    }
+    .att-chip button {
+      background: transparent;
+      border: none;
+      color: var(--ink-2);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+    }
+    .att-chip button:hover { color: var(--coral-ink); }
+
+    .composer-box {
+      border: 1px solid var(--carbon);
+      background: var(--pure);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s ease;
+    }
+    .composer-box:focus-within { border-color: var(--blue); }
+    .composer-input {
       width: 100%;
       background: transparent;
       border: none;
       outline: none;
-      color: var(--text);
-      font-family: inherit;
-      font-size: 14.5px;
+      padding: 13px 16px 8px;
+      font-size: 15px;
       line-height: 1.5;
+      color: var(--carbon);
       resize: none;
-      min-height: 44px;
-      max-height: 150px;
-      padding: 2px 2px;
+      min-height: 48px;
+      max-height: 160px;
     }
-    .composer-textarea::placeholder { color: var(--text-muted); }
-    .composer-bottom {
+    .composer-input::placeholder { color: var(--ink-3); }
+    .composer-bar {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px 8px 12px;
+      border-top: 1px solid var(--hair-soft);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .preview-verify-bar {
+      padding: 7px 14px;
+      border-bottom: 1px solid var(--hair);
+      background: var(--pure);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--carbon);
+      display: none;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
-    .composer-tools { display: flex; align-items: center; gap: 6px; }
-    .circle-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 99px;
-      border: 1px solid var(--border-soft);
-      background: rgba(255,255,255,0.05);
-      color: var(--text-dim);
-      display: grid;
-      place-items: center;
+    .preview-verify-bar.fail {
+      background: #fdf2f0;
+      border-bottom-color: var(--coral);
+      color: var(--coral-ink);
+    }
+    .preview-verify-bar.pass {
+      background: #eef5f1;
+      border-bottom-color: var(--green);
+      color: var(--green);
+    }
+    .forge-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--hair);
+      text-transform: uppercase;
+    }
+    .forge-status.COMPLETED { border-color: var(--green); color: var(--green); }
+    .forge-status.FAILED { border-color: var(--coral); color: var(--coral-ink); }
+    .forge-status.CANCELLED { border-color: var(--ink-3); color: var(--ink-2); }
+    .composer-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tool-btn {
+      background: transparent;
+      border: 1px solid var(--hair);
+      color: var(--ink-2);
+      padding: 5px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       cursor: pointer;
-      padding: 0;
+      transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
-    .circle-btn:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+    .tool-btn:hover { color: var(--carbon); border-color: var(--carbon); background: rgba(32, 38, 35, 0.04); }
+    .tool-btn.accent { color: var(--blue); border-color: rgba(35, 74, 232, 0.4); }
+    .tool-btn.accent:hover { background: var(--blue); color: var(--white); border-color: var(--blue); }
+
     .send-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 99px;
-      border: none;
-      background: #f4f4f5;
-      color: #111113;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: opacity 0.15s ease, transform 0.12s ease;
-    }
-    .send-btn:hover { transform: scale(1.04); }
-    .send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
-    .send-btn.stop { background: var(--danger); color: #fff; }
-    .composer-footnote {
+      padding: 7px 16px;
+      background: var(--carbon);
+      color: var(--white);
+      border: 1px solid var(--carbon);
+      font-family: var(--font-mono);
       font-size: 11px;
-      color: var(--text-muted);
-      text-align: center;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+    .send-btn:hover { background: var(--blue); border-color: var(--blue); }
+    .send-btn.stop { background: var(--coral); border-color: var(--coral); }
+
+    .composer-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--ink-2);
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
-    /* Slide-over Drawers (Library / Memory) */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.48);
-      backdrop-filter: blur(2px);
-      display: none;
-      justify-content: flex-end;
-      z-index: 40;
+    /* ── Code Artifact Cards inside Chat ── */
+    .code-card {
+      margin: 12px 0;
+      border: 1px solid var(--carbon);
+      background: var(--night);
+      color: #e6ebe8;
+      overflow: hidden;
     }
-    .drawer-backdrop.open { display: flex; }
-    .drawer {
-      width: min(400px, 92vw);
-      height: 100%;
-      background: var(--sidebar);
-      border-left: 1px solid var(--border-soft);
-      padding: 20px 18px;
+    .code-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      border-bottom: 1px solid rgba(242, 244, 241, 0.14);
+      background: #10161d;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .code-lang {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9fb4ff;
+    }
+    .code-actions {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .code-btn {
+      background: transparent;
+      border: 1px solid rgba(242, 244, 241, 0.28);
+      color: #f2f4f1;
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .code-btn:hover { background: rgba(242, 244, 241, 0.14); border-color: #f2f4f1; }
+    .code-btn.preview {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .code-btn.preview:hover { background: #1a3cc4; border-color: #1a3cc4; }
+    .code-pre {
+      margin: 0;
+      padding: 13px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.55;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre;
+      color: #e6ebe8;
+    }
+
+    /* ── Live Sandboxed Website Preview Pane ── */
+    .preview-pane {
+      width: 0;
+      flex-shrink: 0;
+      background: var(--paper);
+      border-left: 1px solid transparent;
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      overflow-y: auto;
+      overflow: hidden;
+      transition: width 0.26s var(--ease), border-color 0.2s ease;
     }
-    .drawer-header {
+    .preview-pane.open {
+      width: min(50vw, 720px);
+      border-left-color: var(--carbon);
+    }
+    @media (max-width: 980px) {
+      .preview-pane.open {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        z-index: 70;
+      }
+    }
+    .preview-head {
+      height: 60px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--hair);
+      background: var(--white);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-soft);
+      gap: 10px;
+      flex-shrink: 0;
     }
-    .drawer-header h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    .preview-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .preview-tabs {
+      display: inline-flex;
+      border: 1px solid var(--hair);
+    }
+    .ptab {
+      background: transparent;
+      border: none;
+      padding: 5px 11px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .ptab.active {
+      background: var(--carbon);
+      color: var(--white);
+    }
+    .preview-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .preview-stage {
+      flex: 1;
+      min-height: 0;
+      background: #dfe3dd;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 12px;
+      overflow: auto;
+    }
+    .preview-frame {
+      width: 100%;
+      height: 100%;
+      border: 1px solid var(--hair);
+      background: #fff;
+      transition: width 0.22s var(--ease);
+    }
+    .preview-frame.mobile {
+      width: 390px;
+      max-width: 100%;
+      box-shadow: 0 12px 32px rgba(9, 14, 19, 0.14);
+    }
+    .preview-source {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 16px;
+      background: var(--night);
+      color: #e6ebe8;
+      font-family: var(--font-mono);
+      font-size: 12.2px;
+      line-height: 1.55;
+      overflow: auto;
+      white-space: pre;
+      display: none;
+      border: 1px solid var(--hair);
+    }
+    .preview-foot {
+      padding: 7px 14px;
+      border-top: 1px solid var(--hair);
+      background: var(--white);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* ── Slide-Over Drawers (Global Library / Explicit Memory) ── */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 14, 19, 0.56);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: flex-end;
+      z-index: 60;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(420px, 94vw);
+      height: 100%;
+      background: var(--white);
+      border-left: 1px solid var(--carbon);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+    }
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--carbon);
+    }
+    .drawer-head h2 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: -0.02em; }
     .field-row { display: flex; gap: 8px; }
     .input {
       flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      color: var(--text);
-      padding: 8px 11px;
+      background: var(--pure);
+      border: 1px solid var(--hair);
+      color: var(--carbon);
+      padding: 9px 11px;
       font-size: 13px;
-      font-family: inherit;
       outline: none;
     }
     .input:focus { border-color: var(--blue); }
     .btn {
-      background: var(--surface-elev);
-      border: 1px solid var(--border-soft);
-      color: var(--text);
-      border-radius: 9px;
-      padding: 8px 13px;
-      font-size: 12.5px;
-      font-weight: 500;
-      font-family: inherit;
+      background: var(--carbon);
+      color: var(--white);
+      border: 1px solid var(--carbon);
+      padding: 9px 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
     }
-    .btn:hover { background: var(--surface-hover); }
-    .btn.primary { background: #3b82f6; border-color: #3b82f6; color: #fff; }
-    .btn.primary:hover { background: #2563eb; }
-    .btn.ok { background: #16a34a; border-color: #16a34a; color: #fff; }
-    .btn.danger { color: var(--danger); border-color: rgba(248,113,113,0.35); background: transparent; }
-    .btn.sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn:hover { background: var(--blue); border-color: var(--blue); }
+    .btn.ghost { background: transparent; color: var(--carbon); border-color: var(--hair); }
+    .btn.ghost:hover { border-color: var(--carbon); background: rgba(32,38,35,0.04); }
+    .btn.danger { background: transparent; color: var(--coral-ink); border-color: var(--coral); }
+    .btn.danger:hover { background: var(--coral); color: var(--white); }
+    .btn.sm { padding: 4px 8px; font-size: 10px; }
+
     .list-item {
-      background: var(--surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 10px 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hair);
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      font-size: 12.5px;
+      font-size: 13px;
     }
-    .list-item small { display: block; color: var(--text-muted); margin-top: 2px; font-size: 11px; }
-    .empty-state { font-size: 12.5px; color: var(--text-muted); padding: 8px 2px; }
+    .list-item small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-2);
+      margin-top: 3px;
+    }
+    .empty-note {
+      font-size: 13px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
     .toast {
       position: fixed;
-      bottom: 20px;
-      right: 20px;
-      background: var(--surface-elev);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+      bottom: 24px;
+      right: 24px;
+      background: var(--night);
+      color: var(--white);
+      padding: 10px 15px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
       display: none;
-      z-index: 60;
+      z-index: 80;
+      border: 1px solid rgba(242, 244, 241, 0.2);
     }
     .toast.show { display: block; }
   </style>
 </head>
 <body>
-  <!-- Hidden file input for quick + upload -->
-  <input id="quickFileInput" type="file" accept=".txt,.md,.csv,.json,.log,.pdf" style="display:none;" />
+  <!-- Hidden file picker scoped strictly to the ACTIVE chat -->
+  <input id="chatFileInput" type="file" accept=".txt,.md,.csv,.json,.log,.pdf" style="display:none;" />
 
   <!-- Left Sidebar -->
   <aside id="sidebar" class="sidebar">
-    <div class="sidebar-top">
-      <div class="brand">
-        <span class="brand-logo-wrap">
-          <img class="brand-logo-img" src="/static/edupulse-logo.png" alt="EduPulse Technologies" />
+    <div class="side-top">
+      <a href="/noodle" class="brand" title="Open Noodle exhibition page">
+        <span class="brand-mark">
+          <svg width="20" height="14" viewBox="0 0 24 16" fill="none">
+            <path d="M5 13C2.8 13 1.5 11 1.5 8C1.5 5 2.8 3 5 3C8.4 3 10.6 13 19 13C21.2 13 22.5 11 22.5 8C22.5 5 21.2 3 19 3C15.6 3 13.4 13 5 13Z"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
         </span>
-      </div>
-      <button id="collapseBtn" class="icon-btn" title="Toggle sidebar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-          <line x1="9" y1="3" x2="9" y2="21"></line>
+        <span>Noodle</span>
+        <span class="sub">/ Local</span>
+      </a>
+      <button id="collapseBtn" class="icon-btn" title="Collapse sidebar">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="3" width="18" height="18"></rect><line x1="9" y1="3" x2="9" y2="21"></line>
         </svg>
       </button>
     </div>
 
-    <div class="nav-group">
-      <button id="newConvBtn" class="nav-item active">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
-        </svg>
-        <span>New task</span>
+    <div class="side-actions">
+      <button id="newConvBtn" class="btn-new">
+        <span>New chat</span><span>+</span>
+      </button>
+      <button id="openForgeBtn" class="nav-item">
+        <span>Forge Builds</span>
+        <span id="forgeCount" class="pill-count">0</span>
       </button>
       <button id="openLibraryBtn" class="nav-item">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
-        </svg>
-        <span>Library</span>
-        <span id="docCountPill" class="count-pill">0</span>
+        <span>Global Library</span>
+        <span id="globalDocCount" class="pill-count">0</span>
       </button>
       <button id="openMemoryBtn" class="nav-item">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-        <span>Memory</span>
-        <span id="memCountPill" class="count-pill">0</span>
+        <span>Explicit Memory</span>
+        <span id="memCount" class="pill-count">0</span>
       </button>
       <button id="backupBtn" class="nav-item">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-          <polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline>
-        </svg>
-        <span>Backup data</span>
+        <span>Backup Snapshot</span>
+        <span class="pill-count">&nearr;</span>
       </button>
     </div>
 
-    <div class="nav-label">Recent Tasks</div>
+    <div class="side-label">Threads</div>
     <div id="convList" class="conv-scroll"></div>
 
-    <div class="sidebar-footer">
-      <img class="brand-avatar-img" src="/static/edupulse-logo.png" alt="EP" />
-      <div class="footer-meta">
+    <div class="side-foot">
+      <img src="/static/edupulse-logo.png" alt="EduPulse" />
+      <div class="side-foot-meta">
         <strong>EduPulse Technologies</strong>
-        <span id="localPathLabel">Local SQLite + FTS5</span>
+        <span id="dataDirLabel">127.0.0.1 · Local SQLite</span>
       </div>
     </div>
   </aside>
@@ -734,171 +1015,191 @@
     <header class="topbar">
       <div class="topbar-left">
         <button id="expandBtn" class="icon-btn" title="Show sidebar" style="display:none;">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-            <line x1="9" y1="3" x2="9" y2="21"></line>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18"></rect><line x1="9" y1="3" x2="9" y2="21"></line>
           </svg>
         </button>
-        <div class="model-pill">
-          <span id="modelLabel">EduPulse Inference</span>
+        <div class="model-status">
           <span id="statusDot" class="status-dot"></span>
+          <span id="modelLabel">Noodle</span>
         </div>
+        <span id="runtimeTag" class="runtime-tag">checking runtime…</span>
       </div>
       <div class="topbar-right">
-        <a href="/noodle" class="top-pill" title="View Noodle AI landing page">Noodle Home</a>
-        <span id="runtimePill" class="top-pill" title="Active local runtime">Checking...</span>
-        <button id="clearChatBtn" class="top-pill danger" style="display:none;">Clear</button>
+        <a href="/noodle" class="top-link">Exhibition &nearr;</a>
+        <button id="clearChatBtn" class="top-link danger" style="display:none;background:transparent;cursor:pointer;">Delete Chat</button>
       </div>
     </header>
 
     <div id="stage" class="stage">
-      <!-- Empty Hero State -->
+      <!-- Empty Opening View -->
       <section id="heroView" class="hero">
-        <div class="hero-banner">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-          <span id="heroBadgeText">100% Local &bull; Zero Cloud APIs &bull; EduPulse Inference</span>
+        <div class="hero-kicker">
+          <span>Local Workspace</span>
+          <span>&middot;</span>
+          <span id="heroEngineLine">Zero Cloud APIs</span>
         </div>
-        <h1>What can I do for you?</h1>
-        <div class="quick-grid">
-          <button class="quick-card" data-prompt="Explain artificial intelligence in simple terms.">
-            <span class="qc-icon" style="background:rgba(79,142,247,0.14);color:var(--blue);">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
-              </svg>
-            </span>
-            <span>Explain a topic</span>
+        <h1>What should we solve locally?</h1>
+        <p class="hero-sub">
+          Ask a question, solve math or physics step by step, or attach a PDF / text file
+          to this thread only. Files attached here never leak into other chats.
+        </p>
+
+        <div class="starter-table">
+          <button class="starter-row" data-prompt="An electric iron of power 1kW is operated at 220 V. Which fuse of 1A, 3A or 5A must be used for it? Give a reason.">
+            <span class="s-idx">01</span>
+            <span class="s-label">Physics word problem: 1kW electric iron at 220V — which fuse (1A, 3A, 5A)?</span>
+            <span class="s-arr">&nearr;</span>
           </button>
-          <button class="quick-card" data-prompt="calculate 19 * 23">
-            <span class="qc-icon" style="background:rgba(224,108,117,0.14);color:var(--rose);">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line>
-                <line x1="8" y1="14" x2="10" y2="14"></line><line x1="14" y1="14" x2="16" y2="14"></line>
-                <line x1="8" y1="18" x2="10" y2="18"></line><line x1="14" y1="18" x2="16" y2="18"></line>
-              </svg>
-            </span>
-            <span>Safe calculator</span>
+          <button class="starter-row" data-prompt="Build a clean portfolio webpage for EduPulse Technologies with a header, hero section, 3 project cards, and an interactive dark mode toggle button.">
+            <span class="s-idx">02</span>
+            <span class="s-label">Build a website &amp; preview it live inside Noodle</span>
+            <span class="s-arr">&nearr;</span>
           </button>
-          <button class="quick-card" data-action="library">
-            <span class="qc-icon" style="background:rgba(52,211,153,0.14);color:var(--emerald);">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </span>
-            <span>Search library</span>
+          <button class="starter-row" data-action="attach">
+            <span class="s-idx">03</span>
+            <span class="s-label">Attach a file (.pdf, .md, .txt, .csv) to this chat only</span>
+            <span class="s-arr">+</span>
           </button>
-          <button class="quick-card" data-prefill="save note Meeting: ">
-            <span class="qc-icon" style="background:rgba(245,185,66,0.14);color:var(--amber);">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line>
-              </svg>
-            </span>
-            <span>Save a note</span>
+          <button class="starter-row" data-prompt="calculate 19 * 23">
+            <span class="s-idx">04</span>
+            <span class="s-label">Safe AST arithmetic: calculate 19 * 23</span>
+            <span class="s-arr">&nearr;</span>
           </button>
-          <button class="quick-card" data-prompt="list docs">
-            <span class="qc-icon" style="background:rgba(167,139,250,0.14);color:var(--violet);">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle>
-              </svg>
-            </span>
-            <span>List documents</span>
+          <button class="starter-row" data-prefill="save note Meeting: ">
+            <span class="s-idx">05</span>
+            <span class="s-label">Save a note (triggers SHA-256 human confirmation gate)</span>
+            <span class="s-arr">&nearr;</span>
           </button>
         </div>
       </section>
 
-      <!-- Active Chat Thread -->
+      <!-- Active Conversation Thread -->
       <section id="threadView" class="thread" style="display:none;"></section>
     </div>
 
     <div id="confirmWrap" class="confirm-wrap" style="display:none;"></div>
 
-    <!-- Floating Composer -->
+    <!-- Composer -->
     <form id="chatForm" class="composer-dock">
-      <div class="composer-card">
-        <div class="composer-top">
-          <span class="mini-pill" style="cursor:default;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect>
-            </svg>
-            Local Engine
-          </span>
-          <button type="button" id="composerLibraryBtn" class="mini-pill">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-            </svg>
-            <span id="composerDocsLabel">Choose document</span>
-          </button>
-        </div>
-        <textarea id="promptInput" class="composer-textarea" rows="1" placeholder="Assign a task or ask anything locally..."></textarea>
-        <div class="composer-bottom">
-          <div class="composer-tools">
-            <button type="button" id="uploadTriggerBtn" class="circle-btn" title="Upload document to local FTS5 library">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-            </button>
-            <button type="button" id="chipCalcBtn" class="mini-pill" title="Insert calculator command">Calculator</button>
-            <button type="button" id="chipSearchBtn" class="mini-pill" title="Insert FTS5 search command">Search Docs</button>
-            <button type="button" id="chipMemBtn" class="mini-pill" title="Manage saved preferences">Memory</button>
+      <div class="composer-inner">
+        <div id="chatAttachmentsBar" class="attachments-bar" style="display:none;"></div>
+
+        <div class="composer-box">
+          <textarea id="promptInput" class="composer-input" rows="1" placeholder="Ask Noodle, or attach a file strictly to this chat…"></textarea>
+          <div class="composer-bar">
+            <div class="composer-tools">
+              <button type="button" id="attachBtn" class="tool-btn accent" title="Attach file only to this conversation">+ Attach file</button>
+              <button type="button" id="chipCalcBtn" class="tool-btn">Calculator</button>
+              <button type="button" id="chipSearchBtn" class="tool-btn">Search</button>
+              <button type="button" id="chipListBtn" class="tool-btn">List Docs</button>
+            </div>
+            <button id="sendBtn" type="submit" class="send-btn">Send &uarr;</button>
           </div>
-          <button id="sendBtn" type="submit" class="send-btn" title="Send message">
-            <svg id="sendIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>
-            </svg>
-          </button>
         </div>
-      </div>
-      <div id="statusFoot" class="composer-footnote">
-        Runs offline on your device. No live web access &bull; Uploaded files are treated strictly as untrusted data.
+
+        <div class="composer-foot">
+          <span id="statusFoot">100% offline loopback · Attachments are isolated per chat.</span>
+          <span id="chatScopeHint">No file attached to this thread</span>
+        </div>
       </div>
     </form>
   </main>
 
-  <!-- Library Drawer -->
-  <div id="libraryDrawer" class="drawer-backdrop">
-    <div class="drawer">
-      <div class="drawer-header">
-        <h2>Local Library (FTS5)</h2>
-        <button class="icon-btn" data-close="libraryDrawer">&times;</button>
+  <!-- Live Sandboxed Website Preview Pane -->
+  <aside id="previewPane" class="preview-pane" aria-label="Live website preview">
+    <div class="preview-head">
+      <div class="preview-title-group">
+        <div class="preview-tabs">
+          <button id="ptabPreview" type="button" class="ptab active">Preview</button>
+          <button id="ptabCode" type="button" class="ptab">Code</button>
+        </div>
+        <span id="previewTitle" class="mono" style="font-size:11px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Live Artifact</span>
       </div>
-      <div class="field-row">
-        <input id="docFileInput" type="file" accept=".txt,.md,.csv,.json,.log,.pdf" class="input" style="font-size:12px;" />
-        <button id="uploadDocBtn" class="btn primary">Upload</button>
+      <div class="preview-controls">
+        <button id="pvDesktopBtn" type="button" class="tool-btn accent" title="Desktop width">Desk</button>
+        <button id="pvMobileBtn" type="button" class="tool-btn" title="Mobile 390px width">Mob</button>
+        <button id="pvReloadBtn" type="button" class="tool-btn" title="Reload preview">Reload</button>
+        <button id="pvCloseBtn" type="button" class="icon-btn" title="Close preview">&times;</button>
       </div>
-      <div class="field-row">
-        <input id="searchInput" type="text" class="input" placeholder="Search indexed passages..." />
-        <button id="searchDocBtn" class="btn">Search</button>
+    </div>
+    <div id="previewVerifyBar" class="preview-verify-bar"></div>
+    <div class="preview-stage">
+      <iframe id="previewFrame" class="preview-frame" sandbox="allow-scripts" title="Sandboxed website preview"></iframe>
+      <pre id="previewSource" class="preview-source"></pre>
+    </div>
+    <div class="preview-foot">
+      <span>Sandboxed iframe (allow-scripts only · isolated from Noodle APIs &amp; local data)</span>
+      <button id="pvCopyBtn" type="button" class="tool-btn" style="padding:2px 8px;">Copy HTML</button>
+    </div>
+  </aside>
+
+  <!-- Forge Verified Builds Drawer -->
+  <div id="forgeDrawer" class="drawer-backdrop">
+    <div class="drawer" style="width:min(520px,96vw);">
+      <div class="drawer-head">
+        <h2>Forge · Verified Builds</h2>
+        <button class="icon-btn" data-close="forgeDrawer">&times;</button>
       </div>
-      <div id="searchResultsBox" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <div class="nav-label" style="padding-left:0;">Indexed Documents</div>
-      <div id="docListBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="empty-note">
+        Isolated per-task workspace using <strong>EduPulse Inference only</strong> (zero APIs, zero Ollama).
+        Every build records an append-only event log, unified diff, SHA-256 hash, and deterministic pass/fail/skipped checks.
+      </div>
+      <textarea id="forgeReqInput" class="input" rows="3" placeholder="Describe a compact HTML5 app (e.g. 'Minimal counter app with +1, -1, and Reset buttons')"></textarea>
+      <button id="runForgeBtn" class="btn">Run Verified Build &rarr;</button>
+      <div id="forgeDetailBox"></div>
+      <div class="side-label" style="padding-left:0;">Task Ledger</div>
+      <div id="forgeTaskList"></div>
     </div>
   </div>
 
-  <!-- Memory Drawer -->
+  <!-- Global Library Drawer -->
+  <div id="libraryDrawer" class="drawer-backdrop">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2>Global Library (FTS5)</h2>
+        <button class="icon-btn" data-close="libraryDrawer">&times;</button>
+      </div>
+      <div class="empty-note">
+        Files uploaded here are shared across all chats as reference knowledge.
+        To attach a file to <strong>one chat only</strong>, use <strong>+ Attach file</strong> inside that chat’s composer.
+      </div>
+      <div class="field-row">
+        <input id="globalFileInput" type="file" accept=".txt,.md,.csv,.json,.log,.pdf" class="input" style="font-size:12px;" />
+        <button id="uploadGlobalBtn" class="btn">Upload</button>
+      </div>
+      <div class="field-row">
+        <input id="searchGlobalInput" type="text" class="input" placeholder="Search global passages…" />
+        <button id="searchGlobalBtn" class="btn ghost">Search</button>
+      </div>
+      <div id="searchResultsBox"></div>
+      <div class="side-label" style="padding-left:0;">Shared Documents</div>
+      <div id="globalDocList"></div>
+    </div>
+  </div>
+
+  <!-- Explicit Memory Drawer -->
   <div id="memoryDrawer" class="drawer-backdrop">
     <div class="drawer">
-      <div class="drawer-header">
+      <div class="drawer-head">
         <h2>Explicit Memory</h2>
         <button class="icon-btn" data-close="memoryDrawer">&times;</button>
       </div>
-      <div class="empty-state" style="padding:0;">
-        Only preferences you explicitly save here are shared with the local agent. Delete any item anytime.
+      <div class="empty-note">
+        Only user-saved preferences appear here. Nothing is stored silently.
       </div>
-      <input id="memKeyInput" type="text" class="input" placeholder="Key (e.g. tone)" />
-      <input id="memValInput" type="text" class="input" placeholder="Value (e.g. concise bullet points)" />
-      <button id="saveMemBtn" class="btn primary">Save Preference</button>
-      <div class="nav-label" style="padding-left:0;">Saved Preferences</div>
-      <div id="memListBox" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <input id="memKeyInput" type="text" class="input" placeholder="Key (e.g. style)" />
+      <input id="memValInput" type="text" class="input" placeholder="Value (e.g. show SI units and steps)" />
+      <button id="saveMemBtn" class="btn">Save Preference</button>
+      <div class="side-label" style="padding-left:0;">Saved Preferences</div>
+      <div id="memList"></div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
-    // Strict safe DOM builder — NEVER uses innerHTML for dynamic data.
+    // Strict safe DOM helper — NEVER uses innerHTML for any dynamic text.
     function el(tag, attrs = {}, children = []) {
       const node = document.createElement(tag);
       for (const [k, v] of Object.entries(attrs)) {
@@ -916,6 +1217,7 @@
 
     const STORAGE_KEY = "edupulse_conversation_id";
     let activeConversationId = localStorage.getItem(STORAGE_KEY) || null;
+    let activeChatDocs = [];
     let currentAbort = null;
     let isBusy = false;
 
@@ -927,13 +1229,15 @@
     const sendBtn = document.getElementById("sendBtn");
     const clearChatBtn = document.getElementById("clearChatBtn");
     const statusFoot = document.getElementById("statusFoot");
+    const chatAttachmentsBar = document.getElementById("chatAttachmentsBar");
+    const chatScopeHint = document.getElementById("chatScopeHint");
 
     function toast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
       t.classList.add("show");
       clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => t.classList.remove("show"), 3200);
+      toast._timer = setTimeout(() => t.classList.remove("show"), 3400);
     }
 
     async function api(url, opts = {}) {
@@ -945,60 +1249,86 @@
       return data;
     }
 
-    function showThreadMode(hasMessages) {
-      heroView.style.display = hasMessages ? "none" : "flex";
-      threadView.style.display = hasMessages ? "flex" : "none";
-      clearChatBtn.style.display = hasMessages && activeConversationId ? "inline-flex" : "none";
+    function autoGrow() {
+      promptInput.style.height = "auto";
+      promptInput.style.height = Math.min(promptInput.scrollHeight, 160) + "px";
+    }
+    promptInput.addEventListener("input", autoGrow);
+
+    function showThread(hasContent) {
+      heroView.style.display = hasContent ? "none" : "block";
+      threadView.style.display = hasContent ? "flex" : "none";
+      clearChatBtn.style.display = activeConversationId && (hasContent || activeChatDocs.length) ? "inline-flex" : "none";
     }
 
     function setBusy(busy, label) {
       isBusy = busy;
       sendBtn.classList.toggle("stop", busy);
-      sendBtn.title = busy ? "Stop generation" : "Send message";
-      const icon = document.getElementById("sendIcon");
-      icon.replaceChildren();
-      const ns = "http://www.w3.org/2000/svg";
-      if (busy) {
-        const rect = document.createElementNS(ns, "rect");
-        rect.setAttribute("x", "6"); rect.setAttribute("y", "6");
-        rect.setAttribute("width", "12"); rect.setAttribute("height", "12");
-        rect.setAttribute("rx", "2"); rect.setAttribute("fill", "currentColor");
-        icon.appendChild(rect);
-      } else {
-        const l = document.createElementNS(ns, "line");
-        l.setAttribute("x1", "12"); l.setAttribute("y1", "19");
-        l.setAttribute("x2", "12"); l.setAttribute("y2", "5");
-        const p = document.createElementNS(ns, "polyline");
-        p.setAttribute("points", "5 12 12 5 19 12");
-        icon.appendChild(l); icon.appendChild(p);
-      }
+      sendBtn.textContent = busy ? "Stop ■" : "Send ↑";
       if (label) statusFoot.textContent = label;
     }
 
-    function autoGrow() {
-      promptInput.style.height = "auto";
-      promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
+    function renderChatAttachments(docs) {
+      activeChatDocs = docs || [];
+      chatAttachmentsBar.replaceChildren();
+      if (!activeChatDocs.length) {
+        chatAttachmentsBar.style.display = "none";
+        chatScopeHint.textContent = "No file attached to this thread";
+        return;
+      }
+      chatAttachmentsBar.style.display = "flex";
+      chatScopeHint.textContent = `${activeChatDocs.length} file(s) scoped ONLY to this chat`;
+      for (const d of activeChatDocs) {
+        chatAttachmentsBar.appendChild(el("span", { className: "att-chip" }, [
+          el("span", { textContent: `${d.filename} (${d.chunk_count}ch)` }),
+          el("span", { className: "att-scope", textContent: "THIS CHAT" }),
+          el("button", {
+            type: "button",
+            title: "Remove file from this chat",
+            textContent: "×",
+            onclick: async () => {
+              await api(`/api/documents/${d.id}`, { method: "DELETE" });
+              await refreshActiveChatDocs();
+              toast(`Removed "${d.filename}" from this chat.`);
+            },
+          }),
+        ]));
+      }
     }
-    promptInput.addEventListener("input", autoGrow);
+
+    async function refreshActiveChatDocs() {
+      if (!activeConversationId) {
+        renderChatAttachments([]);
+        return;
+      }
+      try {
+        const data = await api(`/api/conversations/${activeConversationId}/documents`);
+        renderChatAttachments(data.documents || []);
+      } catch (_) {
+        renderChatAttachments([]);
+      }
+    }
 
     async function loadHealth() {
       try {
         const h = await api("/api/health");
         const dot = document.getElementById("statusDot");
-        const pill = document.getElementById("runtimePill");
+        const tag = document.getElementById("runtimeTag");
         const label = document.getElementById("modelLabel");
-        const mode = (h.model && h.model.mode) ? ` · ${h.model.mode}` : "";
-        label.textContent = h.model_name || "EduPulse Inference";
+        const heroLine = document.getElementById("heroEngineLine");
+        label.textContent = h.model_name || "Noodle";
+        const mode = (h.model && h.model.mode) ? h.model.mode : h.model_backend;
         if (h.model && h.model.reachable) {
           dot.classList.add("ok");
-          pill.textContent = `${h.model_backend}${mode}`;
+          tag.textContent = `${h.model_backend} · ${mode}`;
+          heroLine.textContent = `${mode} · FTS5 ${h.fts5 ? "ON" : "OFF"} · Zero Cloud APIs`;
         } else {
           dot.classList.remove("ok");
-          pill.textContent = `${h.model_backend}: unreachable`;
+          tag.textContent = `${h.model_backend}: unreachable`;
         }
-        document.getElementById("localPathLabel").textContent = h.data_dir;
+        document.getElementById("dataDirLabel").textContent = h.data_dir;
       } catch (_) {
-        document.getElementById("runtimePill").textContent = "Offline error";
+        document.getElementById("runtimeTag").textContent = "offline error";
       }
     }
 
@@ -1007,70 +1337,418 @@
       const list = document.getElementById("convList");
       list.replaceChildren();
       if (!data.conversations.length) {
-        list.appendChild(el("div", { className: "empty-state", textContent: "No tasks yet." }));
+        list.appendChild(el("div", { className: "empty-note", style: "padding:10px 8px;", textContent: "No threads yet." }));
         return;
       }
       for (const c of data.conversations) {
-        const row = el("div", {
+        list.appendChild(el("div", {
           className: `conv-row ${c.id === activeConversationId ? "active" : ""}`,
           onclick: () => selectConversation(c.id),
         }, [
-          el("span", { className: "conv-title", textContent: c.title || "New task" }),
+          el("span", { className: "conv-title", textContent: c.title || "New conversation" }),
           el("button", {
             className: "conv-del",
-            title: "Delete task",
+            title: "Delete thread & its attached files",
             textContent: "×",
             onclick: async (e) => {
               e.stopPropagation();
               await api(`/api/conversations/${c.id}`, { method: "DELETE" });
               if (c.id === activeConversationId) resetToHome();
               await loadConversations();
-              toast("Task deleted locally.");
+              toast("Thread and attached files deleted.");
             },
           }),
-        ]);
-        list.appendChild(row);
+        ]));
       }
     }
 
-    function appendMessage(role, content, toolEvents = [], plan = []) {
-      showThreadMode(true);
-      const wrap = el("div", { className: `msg ${role}` });
-      if (role === "assistant") {
-        wrap.appendChild(el("div", { className: "msg-author" }, [
-          el("span", { textContent: "EduPulse Agent" }),
-        ]));
+    // ── Live Sandboxed Website Preview helpers ──
+    const previewPane = document.getElementById("previewPane");
+    const previewFrame = document.getElementById("previewFrame");
+    const previewSource = document.getElementById("previewSource");
+    const previewTitle = document.getElementById("previewTitle");
+    const ptabPreview = document.getElementById("ptabPreview");
+    const ptabCode = document.getElementById("ptabCode");
+    const pvDesktopBtn = document.getElementById("pvDesktopBtn");
+    const pvMobileBtn = document.getElementById("pvMobileBtn");
+    let currentPreviewHtml = "";
+
+    function setPreviewTab(tab) {
+      const showPreview = tab === "preview";
+      ptabPreview.classList.toggle("active", showPreview);
+      ptabCode.classList.toggle("active", !showPreview);
+      previewFrame.style.display = showPreview ? "block" : "none";
+      previewSource.style.display = showPreview ? "none" : "block";
+    }
+
+    const previewVerifyBar = document.getElementById("previewVerifyBar");
+
+    function inspectHtmlCompleteness(html) {
+      const lower = String(html || "").toLowerCase();
+      const issues = [];
+      if (!/<html[\s>]/i.test(html) || !/<\/html\s*>/i.test(html)) issues.push("missing <html>…</html>");
+      const bodyM = html.match(/<body[^>]*>([\s\S]*?)<\/body\s*>/i);
+      if (!bodyM) issues.push("missing <body>…</body> (would render blank)");
+      else {
+        const vis = bodyM[1].replace(/<script[\s\S]*?<\/script>/gi, "").replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").trim();
+        if (!vis && !/<(canvas|svg)\b/i.test(bodyM[1])) issues.push("empty <body>");
       }
-      wrap.appendChild(el("div", { className: "msg-bubble", textContent: content }));
-      if (plan && plan.length) {
-        wrap.appendChild(el("div", { className: "chip", textContent: `Plan: ${plan.join(" → ")}` }));
+      const sOpen = (lower.match(/<style\b/g) || []).length;
+      const sClose = (lower.match(/<\/style\s*>/g) || []).length;
+      if (sOpen !== sClose) issues.push(`unclosed <style> (${sOpen}/${sClose})`);
+      const jOpen = (lower.match(/<script\b/g) || []).length;
+      const jClose = (lower.match(/<\/script\s*>/g) || []).length;
+      if (jOpen !== jClose) issues.push(`unclosed <script> (${jOpen}/${jClose})`);
+      return { ok: issues.length === 0, issues };
+    }
+
+    function openPreview(htmlCode, title = "Live Website") {
+      currentPreviewHtml = String(htmlCode || "");
+      previewTitle.textContent = title;
+      previewSource.textContent = currentPreviewHtml;
+
+      const check = inspectHtmlCompleteness(currentPreviewHtml);
+      previewVerifyBar.style.display = "flex";
+      previewVerifyBar.className = `preview-verify-bar ${check.ok ? "pass" : "fail"}`;
+      previewVerifyBar.replaceChildren();
+      if (check.ok) {
+        previewVerifyBar.textContent = "VERIFY: HTML COMPLETE · <body> OK · <style>/<script> BALANCED";
+      } else {
+        previewVerifyBar.appendChild(
+          el("span", {
+            style: "flex:1;",
+            textContent: `INCOMPLETE HTML: ${check.issues.join(" · ")}`,
+          })
+        );
+        previewVerifyBar.appendChild(
+          el("button", {
+            type: "button",
+            className: "code-btn",
+            style: "margin-left:8px;white-space:nowrap;",
+            textContent: "Continue HTML →",
+            onclick: () => {
+              const tail = currentPreviewHtml.slice(-240);
+              sendMessage(
+                `Continue the incomplete HTML code starting right after this exact snippet (do NOT repeat <!DOCTYPE html> or earlier lines; finish cleanly through </body></html>):\n${tail}`
+              );
+            },
+          })
+        );
       }
-      if (toolEvents && toolEvents.length) {
-        const chips = el("div", { className: "tool-chips" });
-        for (const ev of toolEvents) {
-          chips.appendChild(el("span", {
-            className: "chip",
-            textContent: `${ev.tool}: ${ev.status}${ev.duration_ms !== undefined ? ` (${ev.duration_ms}ms)` : ""}`,
+
+      previewFrame.srcdoc = currentPreviewHtml;
+      setPreviewTab(check.ok ? "preview" : "code");
+      previewPane.classList.add("open");
+      document.body.classList.add("preview-open");
+      // Auto-collapse left sidebar so chat & preview never overlap
+      document.getElementById("sidebar").classList.add("collapsed");
+      document.getElementById("expandBtn").style.display = "grid";
+    }
+
+    function closePreview() {
+      previewPane.classList.remove("open");
+      document.body.classList.remove("preview-open");
+      previewFrame.srcdoc = "";
+    }
+
+    function extractPreviewableHtml(text) {
+      const src = String(text || "");
+      const fenceRe = /```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g;
+      const blocks = [];
+      let m;
+      while ((m = fenceRe.exec(src)) !== null) {
+        blocks.push({ lang: (m[1] || "").toLowerCase(), code: m[2].trim() });
+      }
+      const htmlBlock = blocks.find((b) =>
+        b.lang === "html" || b.lang === "htm" || b.lang === "svg" ||
+        /<!doctype\s+html|<html[\s>]/i.test(b.code)
+      );
+      if (htmlBlock) {
+        let doc = htmlBlock.code;
+        if (htmlBlock.lang === "svg" && !/<html/i.test(doc)) {
+          doc = `<!DOCTYPE html><html><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#f2f4f1;">${doc}</body></html>`;
+        } else {
+          const css = blocks.filter((b) => b.lang === "css").map((b) => b.code).join("\n");
+          const js = blocks.filter((b) => b.lang === "js" || b.lang === "javascript").map((b) => b.code).join("\n");
+          if (css && !/<style/i.test(doc)) {
+            doc = doc.includes("</head>") ? doc.replace("</head>", `<style>${css}</style></head>`) : `<style>${css}</style>\n${doc}`;
+          }
+          if (js && !/<script/i.test(doc)) {
+            doc = doc.includes("</body>") ? doc.replace("</body>", `<script>${js}<\/script></body>`) : `${doc}\n<script>${js}<\/script>`;
+          }
+        }
+        return doc;
+      }
+      // Fallback: raw unfenced complete HTML document
+      const rawMatch = src.match(/(<!DOCTYPE\s+html[\s\S]*?<\/html>|<html[\s\S]*?<\/html>)/i);
+      if (rawMatch) return rawMatch[1].trim();
+      // Fallback: unclosed trailing ```html fence if generation hit token limit
+      const openFence = src.match(/```html\s*\n([\s\S]+)/i);
+      if (openFence && /<[a-z]/i.test(openFence[1])) return openFence[1].trim();
+      return null;
+    }
+
+    ptabPreview.addEventListener("click", () => setPreviewTab("preview"));
+    ptabCode.addEventListener("click", () => setPreviewTab("code"));
+    pvDesktopBtn.addEventListener("click", () => {
+      previewFrame.classList.remove("mobile");
+      pvDesktopBtn.classList.add("accent");
+      pvMobileBtn.classList.remove("accent");
+    });
+    pvMobileBtn.addEventListener("click", () => {
+      previewFrame.classList.add("mobile");
+      pvMobileBtn.classList.add("accent");
+      pvDesktopBtn.classList.remove("accent");
+    });
+    document.getElementById("pvReloadBtn").addEventListener("click", () => {
+      previewFrame.srcdoc = currentPreviewHtml;
+    });
+    document.getElementById("pvCloseBtn").addEventListener("click", closePreview);
+    document.getElementById("pvCopyBtn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentPreviewHtml);
+        toast("HTML copied to clipboard.");
+      } catch (_) {
+        toast("Copy failed — select from Code tab.");
+      }
+    });
+
+    function appendFormattedText(target, text) {
+      // Safe bold-only formatter using pure text nodes (never innerHTML).
+      const parts = String(text || "").split(/(\*\*[^*\n]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+          target.appendChild(el("strong", { textContent: part.slice(2, -2) }));
+        } else if (part) {
+          target.appendChild(document.createTextNode(part));
+        }
+      }
+    }
+
+    function appendRichAssistantContent(target, text) {
+      const src = String(text || "");
+      // Handle closed fenced code blocks + an optional unclosed trailing fence
+      const fenceRe = /```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)(?:```|$)/g;
+      let lastIndex = 0;
+      let match;
+      let hasCode = false;
+      while ((match = fenceRe.exec(src)) !== null) {
+        hasCode = true;
+        if (match.index > lastIndex) {
+          const prose = src.slice(lastIndex, match.index);
+          const span = el("div", { style: "white-space:pre-wrap;" });
+          appendFormattedText(span, prose);
+          target.appendChild(span);
+        }
+        const lang = (match[1] || "code").toLowerCase();
+        const code = match[2].replace(/\n$/, "");
+        const canPreview = lang === "html" || lang === "htm" || lang === "svg" || /<!doctype\s+html|<html[\s>]/i.test(code);
+        const actions = [
+          el("button", {
+            type: "button",
+            className: "code-btn",
+            textContent: "Copy",
+            onclick: async () => {
+              try {
+                await navigator.clipboard.writeText(code);
+                toast("Code copied.");
+              } catch (_) {
+                toast("Could not copy automatically.");
+              }
+            },
+          }),
+        ];
+        if (canPreview) {
+          const previewDoc = extractPreviewableHtml(src) || code;
+          actions.unshift(el("button", {
+            type: "button",
+            className: "code-btn preview",
+            textContent: "Preview Website ↗",
+            onclick: () => openPreview(previewDoc, `${lang.toUpperCase()} Artifact`),
           }));
         }
-        wrap.appendChild(chips);
+        target.appendChild(el("div", { className: "code-card" }, [
+          el("div", { className: "code-card-head" }, [
+            el("span", { className: "code-lang", textContent: lang }),
+            el("div", { className: "code-actions" }, actions),
+          ]),
+          el("pre", { className: "code-pre" }, [el("code", { textContent: code })]),
+        ]));
+        lastIndex = fenceRe.lastIndex;
       }
-      threadView.appendChild(wrap);
+      if (!hasCode) {
+        appendFormattedText(target, src);
+        const rawHtml = extractPreviewableHtml(src);
+        if (rawHtml) {
+          target.appendChild(el("div", { style: "margin-top:10px;" }, [
+            el("button", {
+              type: "button",
+              className: "code-btn preview",
+              textContent: "Preview Website ↗",
+              onclick: () => openPreview(rawHtml, "HTML Artifact"),
+            }),
+          ]));
+        }
+      } else if (lastIndex < src.length) {
+        const tail = src.slice(lastIndex).trim();
+        if (tail) {
+          const span = el("div", { style: "white-space:pre-wrap;" });
+          appendFormattedText(span, tail);
+          target.appendChild(span);
+        }
+      }
+    }
+
+    function appendTurn(role, content, toolEvents = [], plan = [], autoPreview = false) {
+      showThread(true);
+      const bodyEl = el("div", { className: "turn-body" });
+      if (role === "assistant") appendRichAssistantContent(bodyEl, content);
+      else bodyEl.textContent = content;
+      const bodyChildren = [bodyEl];
+      if (role === "assistant" && autoPreview) {
+        const previewDoc = extractPreviewableHtml(content);
+        if (previewDoc) openPreview(previewDoc, "Live Website Preview");
+      }
+      const metaNodes = [];
+      if (plan && plan.length) {
+        metaNodes.push(el("span", { className: "meta-tag", textContent: `PLAN: ${plan.join(" → ")}` }));
+      }
+      for (const ev of toolEvents || []) {
+        metaNodes.push(el("span", {
+          className: "meta-tag",
+          textContent: `${ev.tool}: ${ev.status}${ev.duration_ms !== undefined ? ` (${ev.duration_ms}ms)` : ""}`,
+        }));
+      }
+      if (metaNodes.length) {
+        bodyChildren.push(el("div", { className: "turn-meta" }, metaNodes));
+      }
+      threadView.appendChild(el("article", { className: `turn ${role}` }, [
+        el("div", { className: "turn-role", textContent: role === "user" ? "YOU" : "NOODLE" }),
+        el("div", {}, bodyChildren),
+      ]));
       stage.scrollTop = stage.scrollHeight;
-      return wrap;
+    }
+
+    let thinkingRaf = null;
+    let thinkingTimer = null;
+
+    function startNoodleSpinner(canvas) {
+      const ctx = canvas.getContext("2d");
+      const size = 56;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      let rotY = 0.25, rotX = 0.22, time = 0;
+      const cx = size * 0.5, cy = size * 0.5;
+      const U = 54, V = 6;
+
+      const draw = () => {
+        if (!canvas.isConnected) { thinkingRaf = null; return; }
+        ctx.clearRect(0, 0, size, size);
+        rotY += 0.022;
+        rotX = 0.24 + Math.sin(time * 0.9) * 0.16;
+        const breathe = 1 + Math.sin(time * 1.8) * 0.055;
+        const scale = size * 0.34 * breathe;
+        const quads = [];
+
+        const rotPt = (x, y, z) => {
+          const cy1 = Math.cos(rotY), sy1 = Math.sin(rotY);
+          const x1 = x * cy1 - z * sy1;
+          const z1 = x * sy1 + z * cy1;
+          const cx1 = Math.cos(rotX), sx1 = Math.sin(rotX);
+          const y2 = y * cx1 - z1 * sx1;
+          const z2 = y * sx1 + z1 * cx1;
+          const persp = 3.2 / (3.2 + z2 * 0.72);
+          return { x: cx + x1 * scale * persp, y: cy + y2 * scale * persp, z: z2 };
+        };
+
+        const ribbonPt = (u, v) => {
+          const t = u * Math.PI * 2;
+          const kr = 0.62 + 0.34 * Math.cos(3 * t);
+          const bx = kr * Math.cos(2 * t);
+          const by = 0.42 * Math.sin(3 * t);
+          const bz = kr * Math.sin(2 * t);
+          const width = 0.25 + 0.05 * Math.sin(t * 2 + time * 1.4);
+          const twist = t * 2.25 + time * 0.65;
+          const off = (v - 0.5) * 2 * width;
+          return rotPt(
+            bx + off * Math.cos(twist) * 0.55,
+            by + off * Math.sin(twist),
+            bz + off * Math.cos(twist) * 0.45
+          );
+        };
+
+        for (let i = 0; i < U; i++) {
+          const u0 = i / U, u1 = (i + 1) / U;
+          for (let j = 0; j < V; j++) {
+            const v0 = j / V, v1 = (j + 1) / V;
+            const a = ribbonPt(u0, v0);
+            const b = ribbonPt(u1, v0);
+            const c = ribbonPt(u1, v1);
+            const d = ribbonPt(u0, v1);
+            const z = (a.z + b.z + c.z + d.z) * 0.25;
+            const isBlueBand = j === 2 || j === 3;
+            quads.push({ a, b, c, d, z, isBlueBand, shade: j / V });
+          }
+        }
+        quads.sort((p, q) => q.z - p.z);
+
+        for (const q of quads) {
+          const depth = Math.max(0, Math.min(1, 0.55 - q.z * 0.45));
+          ctx.beginPath();
+          ctx.moveTo(q.a.x, q.a.y);
+          ctx.lineTo(q.b.x, q.b.y);
+          ctx.lineTo(q.c.x, q.c.y);
+          ctx.lineTo(q.d.x, q.d.y);
+          ctx.closePath();
+          if (q.isBlueBand) {
+            ctx.fillStyle = `rgba(35, 74, 232, ${0.76 + depth * 0.22})`;
+            ctx.strokeStyle = `rgba(180, 200, 255, ${0.24 + depth * 0.28})`;
+          } else {
+            const v = Math.round(22 + depth * 66 + q.shade * 26);
+            ctx.fillStyle = `rgb(${v},${v + 4},${v + 6})`;
+            ctx.strokeStyle = `rgba(242, 244, 241, ${0.12 + depth * 0.18})`;
+          }
+          ctx.lineWidth = 0.55;
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        time += 0.028;
+        thinkingRaf = requestAnimationFrame(draw);
+      };
+      draw();
     }
 
     function addThinking() {
-      showThreadMode(true);
-      const node = el("div", { className: "thinking-row", id: "thinkingNode" }, [
-        el("span", { className: "pulse-dots" }, [el("i"), el("i"), el("i")]),
-        el("span", { textContent: "Generating locally on EduPulse Inference..." }),
-      ]);
-      threadView.appendChild(node);
+      removeThinking();
+      showThread(true);
+      const canvas = el("canvas", { className: "noodle-spinner", width: "56", height: "56", "aria-hidden": "true" });
+      const elapsedEl = el("span", { className: "thinking-elapsed", textContent: "0s" });
+      threadView.appendChild(el("div", { className: "thinking-row", id: "thinkingNode" }, [
+        el("div", { className: "turn-role", textContent: "NOODLE" }),
+        el("div", { className: "thinking-inline" }, [
+          canvas,
+          el("span", { className: "thinking-label" }, [
+            document.createTextNode("Thinking"),
+            elapsedEl,
+          ]),
+        ]),
+      ]));
+      const started = performance.now();
+      thinkingTimer = setInterval(() => {
+        if (!elapsedEl.isConnected) { clearInterval(thinkingTimer); thinkingTimer = null; return; }
+        elapsedEl.textContent = `${Math.floor((performance.now() - started) / 1000)}s`;
+      }, 1000);
+      startNoodleSpinner(canvas);
       stage.scrollTop = stage.scrollHeight;
     }
 
     function removeThinking() {
+      if (thinkingRaf) { cancelAnimationFrame(thinkingRaf); thinkingRaf = null; }
+      if (thinkingTimer) { clearInterval(thinkingTimer); thinkingTimer = null; }
       const n = document.getElementById("thinkingNode");
       if (n) n.remove();
     }
@@ -1084,28 +1762,28 @@
       confirmWrap.style.display = "block";
       for (const act of actions) {
         confirmWrap.appendChild(el("div", { className: "confirm-card" }, [
-          el("strong", { textContent: `Approval required: ${act.tool_name}` }),
+          el("strong", { className: "mono", textContent: `APPROVAL REQUIRED · ${act.tool_name}` }),
           el("div", { textContent: act.summary }),
           el("pre", { textContent: JSON.stringify(act.arguments, null, 2) }),
           el("div", { className: "field-row" }, [
             el("button", {
-              className: "btn ok sm",
+              className: "btn sm",
               textContent: "Approve Exact Action",
               onclick: async () => {
                 try {
-                  setBusy(true, `Running approved tool ${act.tool_name}...`);
+                  setBusy(true, `Running approved tool ${act.tool_name}…`);
                   await api(`/api/actions/${act.id}/approve`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ payload_sha256: act.payload_sha256 }),
                   });
                   await selectConversation(activeConversationId);
-                  await loadDocuments();
+                  await loadGlobalDocs();
                   toast("Approved action executed.");
                 } catch (e) {
                   toast(`Approval failed: ${e.message}`);
                 } finally {
-                  setBusy(false, "Runs offline on your device.");
+                  setBusy(false, "100% offline loopback · Attachments are isolated per chat.");
                 }
               },
             }),
@@ -1127,8 +1805,9 @@
       activeConversationId = null;
       localStorage.removeItem(STORAGE_KEY);
       threadView.replaceChildren();
+      renderChatAttachments([]);
       renderPendingActions([]);
-      showThreadMode(false);
+      showThread(false);
     }
 
     async function selectConversation(id) {
@@ -1137,9 +1816,10 @@
       try {
         const data = await api(`/api/conversations/${id}`);
         threadView.replaceChildren();
-        for (const m of data.messages) appendMessage(m.role, m.content);
+        for (const m of data.messages) appendTurn(m.role, m.content);
+        renderChatAttachments(data.documents || []);
         renderPendingActions(data.pending_actions);
-        showThreadMode(data.messages.length > 0);
+        showThread(data.messages.length > 0);
         await loadConversations();
       } catch (_) {
         resetToHome();
@@ -1151,12 +1831,28 @@
       const conv = await api("/api/conversations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: "New task" }),
+        body: JSON.stringify({ title: "New conversation" }),
       });
       activeConversationId = conv.id;
       localStorage.setItem(STORAGE_KEY, conv.id);
       await loadConversations();
       return conv.id;
+    }
+
+    async function attachFileToCurrentChat(file) {
+      if (!file) return;
+      const convId = await ensureConversation();
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const doc = await api(`/api/conversations/${convId}/documents`, { method: "POST", body: form });
+        await refreshActiveChatDocs();
+        showThread(threadView.children.length > 0);
+        toast(`Attached "${doc.filename}" (${doc.chunk_count} chunks) to THIS chat only.`);
+        promptInput.focus();
+      } catch (e) {
+        toast(`Attach failed: ${e.message}`);
+      }
     }
 
     async function sendMessage(text) {
@@ -1165,30 +1861,131 @@
       const convId = await ensureConversation();
       promptInput.value = "";
       autoGrow();
-      appendMessage("user", cleaned);
+      appendTurn("user", cleaned);
       addThinking();
       currentAbort = new AbortController();
-      setBusy(true, "Generating locally on your CPU — no cloud APIs used.");
+      setBusy(true, "Thinking locally via EduPulse Inference — no cloud APIs.");
       const t0 = performance.now();
+      let liveTurn = null;
+      let liveBody = null;
+      let liveTextNode = null;
+      let liveText = "";
+      let firstTokenAt = null;
+      let tokenCount = 0;
+
+      const ensureLiveTurn = () => {
+        if (liveTurn) return;
+        removeThinking();
+        liveTextNode = document.createTextNode("");
+        liveBody = el("div", { className: "turn-body" }, [
+          liveTextNode,
+          el("span", { className: "stream-cursor", "aria-hidden": "true" }),
+        ]);
+        liveTurn = el("article", { className: "turn assistant" }, [
+          el("div", { className: "turn-role", textContent: "NOODLE" }),
+          el("div", {}, [liveBody]),
+        ]);
+        threadView.appendChild(liveTurn);
+      };
+
+      const finishWithDone = async (data) => {
+        removeThinking();
+        if (liveTurn) liveTurn.remove();
+        liveTurn = null;
+        const toolEvents = Array.isArray(data.tool_events) ? data.tool_events.slice() : [];
+        if (Array.isArray(data.citations) && data.citations.length) {
+          const seen = new Set();
+          for (const c of data.citations) {
+            const label = `${c.filename} §${c.section}`;
+            if (seen.has(label)) continue;
+            seen.add(label);
+            toolEvents.push({ tool: "source", status: label });
+          }
+        }
+        appendTurn("assistant", data.answer, toolEvents, data.plan, true);
+        renderPendingActions(data.pending_action ? [data.pending_action] : []);
+        await loadConversations();
+        const secs = data.elapsed_s !== undefined ? Number(data.elapsed_s).toFixed(1) : ((performance.now() - t0) / 1000).toFixed(1);
+        const speedPart = data.tok_per_s ? ` · ${data.tok_per_s} tok/s` : "";
+        const modePart = data.mode ? ` · ${data.mode}` : "";
+        setBusy(false, `Done in ${secs}s${speedPart}${modePart} · ${data.steps_used} step(s), ${data.tool_calls_used} tool call(s) · 100% local.`);
+      };
+
       try {
-        const data = await api(`/api/conversations/${convId}/messages`, {
+        const res = await fetch(`/api/conversations/${convId}/stream`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: cleaned }),
           signal: currentAbort.signal,
         });
-        removeThinking();
-        appendMessage("assistant", data.answer, data.tool_events, data.plan);
-        renderPendingActions(data.pending_action ? [data.pending_action] : []);
-        await loadConversations();
-        const secs = ((performance.now() - t0) / 1000).toFixed(1);
-        setBusy(false, `Done in ${secs}s · ${data.steps_used} step(s), ${data.tool_calls_used} tool call(s) · 100% local.`);
+        if (!res.ok || !res.body) {
+          const errText = await res.text().catch(() => res.statusText);
+          throw new Error(errText || `HTTP ${res.status}`);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let doneReceived = false;
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let sep;
+          while ((sep = buffer.indexOf("\n\n")) !== -1) {
+            const frame = buffer.slice(0, sep);
+            buffer = buffer.slice(sep + 2);
+            let evName = "message";
+            let dataRaw = "";
+            for (const line of frame.split("\n")) {
+              if (line.startsWith("event:")) evName = line.slice(6).trim();
+              else if (line.startsWith("data:")) dataRaw += line.slice(5).trim();
+            }
+            if (!dataRaw) continue;
+            let payload;
+            try { payload = JSON.parse(dataRaw); } catch (_) { continue; }
+            if (evName === "status") {
+              if (payload.phase === "retrieving") {
+                setBusy(true, "Checking attached files & local knowledge…");
+              } else if (payload.phase === "thinking") {
+                setBusy(true, `Thinking locally${payload.mode ? ` (${payload.mode})` : ""}…`);
+              } else if (payload.phase === "generating") {
+                setBusy(true, `Streaming live tokens${payload.mode ? ` (${payload.mode})` : ""}…`);
+              }
+            } else if (evName === "token") {
+              ensureLiveTurn();
+              if (!firstTokenAt) firstTokenAt = performance.now();
+              tokenCount += 1;
+              liveText += payload.delta || "";
+              liveTextNode.nodeValue = liveText;
+              const decSec = Math.max(0.1, (performance.now() - firstTokenAt) / 1000);
+              statusFoot.textContent = `Streaming… ${tokenCount} chunks · ${(tokenCount / decSec).toFixed(1)} tok/s`;
+              stage.scrollTop = stage.scrollHeight;
+            } else if (evName === "done") {
+              doneReceived = true;
+              await finishWithDone(payload);
+            } else if (evName === "error") {
+              throw new Error(payload.error || "Stream error");
+            }
+          }
+        }
+        if (!doneReceived) {
+          removeThinking();
+          setBusy(false, "Stream ended.");
+        }
       } catch (e) {
         removeThinking();
         if (e.name === "AbortError") {
-          setBusy(false, "Generation stopped.");
+          if (liveTurn && !liveText) liveTurn.remove();
+          else if (liveBody) {
+            const cur = liveBody.querySelector(".stream-cursor");
+            if (cur) cur.remove();
+          }
+          setBusy(false, "Stopped.");
         } else {
-          appendMessage("assistant", `Error: ${e.message}`);
+          if (liveTurn) liveTurn.remove();
+          appendTurn("assistant", `Error: ${e.message}`);
           setBusy(false, "Request failed.");
         }
       } finally {
@@ -1196,16 +1993,13 @@
       }
     }
 
-    async function loadDocuments() {
+    async function loadGlobalDocs() {
       const data = await api("/api/documents");
-      document.getElementById("docCountPill").textContent = String(data.documents.length);
-      document.getElementById("composerDocsLabel").textContent = data.documents.length
-        ? `${data.documents.length} doc(s) indexed`
-        : "Choose document";
-      const box = document.getElementById("docListBox");
+      document.getElementById("globalDocCount").textContent = String(data.documents.length);
+      const box = document.getElementById("globalDocList");
       box.replaceChildren();
       if (!data.documents.length) {
-        box.appendChild(el("div", { className: "empty-state", textContent: "No documents uploaded yet." }));
+        box.appendChild(el("div", { className: "empty-note", textContent: "No shared library documents yet." }));
         return;
       }
       for (const d of data.documents) {
@@ -1219,34 +2013,21 @@
             textContent: "Delete",
             onclick: async () => {
               await api(`/api/documents/${d.id}`, { method: "DELETE" });
-              await loadDocuments();
-              toast("Document removed from FTS5 index.");
+              await loadGlobalDocs();
+              toast("Removed shared document.");
             },
           }),
         ]));
       }
     }
 
-    async function uploadFile(file) {
-      if (!file) return;
-      const form = new FormData();
-      form.append("file", file);
-      try {
-        const doc = await api("/api/documents", { method: "POST", body: form });
-        await loadDocuments();
-        toast(`Indexed "${doc.filename}" (${doc.chunk_count} chunks).`);
-      } catch (e) {
-        toast(`Upload failed: ${e.message}`);
-      }
-    }
-
     async function loadMemory() {
       const data = await api("/api/memory");
-      document.getElementById("memCountPill").textContent = String(data.memories.length);
-      const box = document.getElementById("memListBox");
+      document.getElementById("memCount").textContent = String(data.memories.length);
+      const box = document.getElementById("memList");
       box.replaceChildren();
       if (!data.memories.length) {
-        box.appendChild(el("div", { className: "empty-state", textContent: "No saved preferences." }));
+        box.appendChild(el("div", { className: "empty-note", textContent: "No saved preferences." }));
         return;
       }
       for (const m of data.memories) {
@@ -1297,51 +2078,166 @@
       }
     });
 
-    document.getElementById("newConvBtn").addEventListener("click", resetToHome);
-    document.getElementById("clearChatBtn").addEventListener("click", async () => {
+    document.getElementById("newConvBtn").addEventListener("click", () => {
+      resetToHome();
+      loadConversations();
+    });
+    clearChatBtn.addEventListener("click", async () => {
       if (!activeConversationId) return;
       await api(`/api/conversations/${activeConversationId}`, { method: "DELETE" });
       resetToHome();
       await loadConversations();
-      toast("Conversation deleted.");
+      toast("Thread and attached files deleted.");
     });
 
-    document.getElementById("openLibraryBtn").addEventListener("click", () => openDrawer("libraryDrawer"));
-    document.getElementById("composerLibraryBtn").addEventListener("click", () => openDrawer("libraryDrawer"));
-    document.getElementById("openMemoryBtn").addEventListener("click", () => openDrawer("memoryDrawer"));
-    document.getElementById("chipMemBtn").addEventListener("click", () => openDrawer("memoryDrawer"));
-
-    document.getElementById("chipCalcBtn").addEventListener("click", () => {
-      promptInput.value = "calculate ";
-      promptInput.focus();
-      autoGrow();
-    });
-    document.getElementById("chipSearchBtn").addEventListener("click", () => {
-      promptInput.value = "search ";
-      promptInput.focus();
-      autoGrow();
-    });
-
-    document.getElementById("uploadTriggerBtn").addEventListener("click", () =>
-      document.getElementById("quickFileInput").click()
+    document.getElementById("attachBtn").addEventListener("click", () =>
+      document.getElementById("chatFileInput").click()
     );
-    document.getElementById("quickFileInput").addEventListener("change", async (e) => {
-      await uploadFile(e.target.files[0]);
+    document.getElementById("chatFileInput").addEventListener("change", async (e) => {
+      await attachFileToCurrentChat(e.target.files[0]);
       e.target.value = "";
     });
-    document.getElementById("uploadDocBtn").addEventListener("click", async () => {
-      const inp = document.getElementById("docFileInput");
-      await uploadFile(inp.files[0]);
-      inp.value = "";
+
+    document.getElementById("openForgeBtn").addEventListener("click", async () => {
+      openDrawer("forgeDrawer");
+      await loadForgeTasks();
     });
-    document.getElementById("searchDocBtn").addEventListener("click", async () => {
-      const q = document.getElementById("searchInput").value.trim();
+    document.getElementById("openLibraryBtn").addEventListener("click", () => openDrawer("libraryDrawer"));
+
+    async function loadForgeTasks() {
+      const box = document.getElementById("forgeTaskList");
+      box.replaceChildren();
+      try {
+        const data = await api("/v1/tasks");
+        const tasks = data.tasks || [];
+        document.getElementById("forgeCount").textContent = String(tasks.length);
+        if (!tasks.length) {
+          box.appendChild(el("div", { className: "empty-note", textContent: "No Forge build tasks yet." }));
+          return;
+        }
+        for (const t of tasks) {
+          box.appendChild(el("div", { className: "list-item", style: "cursor:pointer;", onclick: () => inspectForgeTask(t.task_id) }, [
+            el("div", { style: "min-width:0;flex:1;" }, [
+              el("div", { textContent: t.title, style: "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" }),
+              el("small", { textContent: t.summary || t.created_at }),
+            ]),
+            el("span", { className: `forge-status ${t.status}`, textContent: t.status }),
+          ]));
+        }
+      } catch (e) {
+        box.appendChild(el("div", { className: "empty-note", textContent: `Forge unavailable: ${e.message}` }));
+      }
+    }
+
+    async function inspectForgeTask(taskId) {
+      const detail = document.getElementById("forgeDetailBox");
+      detail.replaceChildren();
+      try {
+        const [task, evData, diffData] = await Promise.all([
+          api(`/v1/tasks/${taskId}`),
+          api(`/v1/tasks/${taskId}/events`),
+          api(`/v1/tasks/${taskId}/diff`),
+        ]);
+        const ver = task.verification || {};
+        const checksBox = el("div", { style: "display:flex;flex-direction:column;gap:4px;margin:8px 0;" });
+        for (const c of ver.checks || []) {
+          checksBox.appendChild(el("div", {
+            className: "mono",
+            style: `font-size:10.5px;color:${c.status === "pass" ? "var(--green)" : (c.status === "fail" ? "var(--coral-ink)" : "var(--ink-2)")}`,
+            textContent: `[${c.status.toUpperCase()}] ${c.name} — ${c.detail}`,
+          }));
+        }
+        const actionsRow = el("div", { className: "field-row", style: "margin-top:8px;" });
+        const htmlArt = (task.artifacts || []).slice(-1)[0];
+        if (htmlArt) {
+          actionsRow.appendChild(el("button", {
+            className: "btn sm",
+            textContent: "Preview Artifact ↗",
+            onclick: async () => {
+              const art = await api(`/v1/tasks/${taskId}/artifacts/${htmlArt.artifact_id}`);
+              closeDrawer("forgeDrawer");
+              openPreview(art.content, `Forge · ${art.path}`);
+            },
+          }));
+        }
+        const eventsPre = el("pre", {
+          style: "margin:8px 0 0;padding:8px;background:var(--pure);border:1px solid var(--hair);font-family:var(--font-mono);font-size:10px;max-height:140px;overflow:auto;white-space:pre-wrap;",
+          textContent: (evData.events || []).map((e) => `#${e.sequence} ${e.type}: ${e.state_before || "-"} → ${e.state_after || "-"}`).join("\n"),
+        });
+        const diffPre = el("pre", {
+          style: "margin:8px 0 0;padding:8px;background:var(--night);color:#e6ebe8;font-family:var(--font-mono);font-size:10px;max-height:160px;overflow:auto;white-space:pre;",
+          textContent: diffData.diff || "(empty diff)",
+        });
+        detail.appendChild(el("div", { style: "padding:12px;border:1px solid var(--carbon);background:var(--pure);" }, [
+          el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:8px;" }, [
+            el("strong", { textContent: task.title }),
+            el("span", { className: `forge-status ${task.status}`, textContent: task.status }),
+          ]),
+          el("div", { className: "mono", style: "font-size:10px;color:var(--ink-2);margin-top:4px;", textContent: `Replay verified: ${evData.replay.replayed_status} (${evData.replay.event_count} events)` }),
+          checksBox,
+          actionsRow,
+          el("div", { className: "side-label", style: "padding:10px 0 2px;", textContent: "Event Log" }),
+          eventsPre,
+          el("div", { className: "side-label", style: "padding:10px 0 2px;", textContent: "Unified Diff" }),
+          diffPre,
+        ]));
+      } catch (e) {
+        detail.appendChild(el("div", { className: "empty-note", textContent: `Error: ${e.message}` }));
+      }
+    }
+
+    document.getElementById("runForgeBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("forgeReqInput");
+      const req = inp.value.trim();
+      if (req.length < 3) return;
+      const btn = document.getElementById("runForgeBtn");
+      btn.disabled = true;
+      btn.textContent = "Building & Verifying Locally…";
+      try {
+        const task = await api("/v1/tasks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ request: req, max_repair_attempts: 1 }),
+        });
+        inp.value = "";
+        await loadForgeTasks();
+        await inspectForgeTask(task.task_id);
+        toast(`Forge task ${task.status}: ${task.summary || ""}`);
+      } catch (e) {
+        toast(`Forge error: ${e.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Verified Build →";
+      }
+    });
+    document.getElementById("openMemoryBtn").addEventListener("click", () => openDrawer("memoryDrawer"));
+    document.getElementById("chipCalcBtn").addEventListener("click", () => { promptInput.value = "calculate "; promptInput.focus(); autoGrow(); });
+    document.getElementById("chipSearchBtn").addEventListener("click", () => { promptInput.value = "search "; promptInput.focus(); autoGrow(); });
+    document.getElementById("chipListBtn").addEventListener("click", () => sendMessage("list docs"));
+
+    document.getElementById("uploadGlobalBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("globalFileInput");
+      if (!inp.files[0]) return;
+      const form = new FormData();
+      form.append("file", inp.files[0]);
+      try {
+        const doc = await api("/api/documents", { method: "POST", body: form });
+        inp.value = "";
+        await loadGlobalDocs();
+        toast(`Added "${doc.filename}" to global library.`);
+      } catch (e) {
+        toast(`Upload failed: ${e.message}`);
+      }
+    });
+
+    document.getElementById("searchGlobalBtn").addEventListener("click", async () => {
+      const q = document.getElementById("searchGlobalInput").value.trim();
       const box = document.getElementById("searchResultsBox");
       box.replaceChildren();
       if (!q) return;
       const data = await api(`/api/documents/search?q=${encodeURIComponent(q)}&limit=4`);
       if (!data.passages.length) {
-        box.appendChild(el("div", { className: "empty-state", textContent: "No matching passages." }));
+        box.appendChild(el("div", { className: "empty-note", textContent: "No matching passages." }));
         return;
       }
       for (const p of data.passages) {
@@ -1386,23 +2282,18 @@
       expandBtn.style.display = "none";
     });
 
-    // Quick-action cards
-    document.querySelectorAll(".quick-card").forEach((card) => {
-      card.addEventListener("click", () => {
-        if (card.dataset.action === "library") openDrawer("libraryDrawer");
-        else if (card.dataset.prefill) {
-          promptInput.value = card.dataset.prefill;
-          promptInput.focus();
-          autoGrow();
-        } else if (card.dataset.prompt) {
-          sendMessage(card.dataset.prompt);
-        }
+    // Starters
+    document.querySelectorAll(".starter-row").forEach((row) => {
+      row.addEventListener("click", () => {
+        if (row.dataset.action === "attach") document.getElementById("chatFileInput").click();
+        else if (row.dataset.prefill) { promptInput.value = row.dataset.prefill; promptInput.focus(); autoGrow(); }
+        else if (row.dataset.prompt) sendMessage(row.dataset.prompt);
       });
     });
 
     // Boot
     (async () => {
-      await Promise.all([loadHealth(), loadConversations(), loadDocuments(), loadMemory()]);
+      await Promise.all([loadHealth(), loadConversations(), loadGlobalDocs(), loadMemory(), loadForgeTasks()]);
       if (activeConversationId) await selectConversation(activeConversationId);
     })();
   </script>

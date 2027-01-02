@@ -1,21 +1,25 @@
 """Local-only FastAPI server for EduPulse Agent (bound to 127.0.0.1)."""
 from __future__ import annotations
 
+import asyncio
 import json
+import threading
+import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import ROOT, Settings, load_settings
+from app.context import assemble_messages
 from app.db import backup_data, connect, has_fts5, initialize, next_message_seq
 from app.memory import create_memory, delete_memory, list_memories, update_memory
 from app.model import LocalModelError, ModelClient, build_model_client
-from app.orchestrator import run_agent_turn
+from app.orchestrator import TaskState, _upsert_task, run_agent_turn
 from app.policy import get_pending_action, resolve_pending_action
 from app.schemas import (
     ActionApprovalRequest,
@@ -26,12 +30,14 @@ from app.schemas import (
 )
 from app.tools.local_search import (
     DocumentError,
+    delete_conversation_documents,
     delete_document,
+    get_conversation_passages,
     ingest_bytes,
     list_documents,
     search_documents,
 )
-from app.tools.registry import build_tool_registry
+from app.tools.registry import build_tool_registry, describe_tools
 
 FRONTEND_DIR = ROOT / "frontend"
 
@@ -44,6 +50,7 @@ def create_app(
     active_cfg.ensure_dirs()
     client = model_client or build_model_client(active_cfg)
     active_tasks: dict[str, bool] = {}
+    active_stop_events: dict[str, threading.Event] = {}
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
@@ -166,10 +173,17 @@ def create_app(
             "messages": [dict(m) for m in messages],
             "tool_runs": [dict(t) for t in tool_runs],
             "pending_actions": pending_items,
+            "documents": list_documents(
+                conversation_id=conversation_id, db_path=active_cfg.db_path
+            ),
         }
 
     @app.delete("/api/conversations/{conversation_id}")
     async def delete_conversation(conversation_id: str):
+        # Delete attached files & FTS5 chunks before cascading conversation row
+        delete_conversation_documents(
+            conversation_id, db_path=active_cfg.db_path, files_dir=active_cfg.files_dir
+        )
         with connect(active_cfg.db_path) as conn:
             cur = conn.execute(
                 "DELETE FROM conversations WHERE id = ?", (conversation_id,)
@@ -177,6 +191,43 @@ def create_app(
             if cur.rowcount == 0:
                 raise HTTPException(status_code=404, detail="Conversation not found")
         return {"deleted": True, "conversation_id": conversation_id}
+
+    @app.get("/api/conversations/{conversation_id}/documents")
+    async def api_list_conversation_documents(conversation_id: str):
+        return {
+            "conversation_id": conversation_id,
+            "documents": list_documents(
+                conversation_id=conversation_id, db_path=active_cfg.db_path
+            ),
+        }
+
+    @app.post("/api/conversations/{conversation_id}/documents")
+    async def api_upload_conversation_document(
+        conversation_id: str, file: UploadFile = File(...)
+    ):
+        with connect(active_cfg.db_path) as conn:
+            exists = conn.execute(
+                "SELECT id FROM conversations WHERE id = ?", (conversation_id,)
+            ).fetchone()
+            if exists is None:
+                conn.execute(
+                    "INSERT INTO conversations (id, title) VALUES (?, ?)",
+                    (conversation_id, "New conversation"),
+                )
+        content = await file.read(active_cfg.max_upload_bytes + 1)
+        try:
+            doc = ingest_bytes(
+                filename=file.filename or "upload.txt",
+                content=content,
+                content_type=file.content_type or "application/octet-stream",
+                conversation_id=conversation_id,
+                db_path=active_cfg.db_path,
+                files_dir=active_cfg.files_dir,
+                max_bytes=active_cfg.max_upload_bytes,
+            )
+        except DocumentError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return doc
 
     async def _handle_message(conversation_id: str, user_text: str) -> dict:
         with connect(active_cfg.db_path) as conn:
@@ -259,9 +310,208 @@ def create_app(
     async def post_message(conversation_id: str, body: UserMessage):
         return await _handle_message(conversation_id, body.text)
 
+    def _sse_event(event: str, payload: dict) -> str:
+        return f"event: {event}\ndata: {json.dumps(payload, ensure_ascii=False)}\n\n"
+
+    @app.post("/api/conversations/{conversation_id}/stream")
+    async def stream_message(conversation_id: str, body: UserMessage):
+        """Live token-by-token SSE endpoint with instant cancellation & tool fallback."""
+        user_text = body.text
+        with connect(active_cfg.db_path) as conn:
+            exists = conn.execute(
+                "SELECT id, title FROM conversations WHERE id = ?", (conversation_id,)
+            ).fetchone()
+            if exists is None:
+                title = user_text.strip()[:48] or "New conversation"
+                conn.execute(
+                    "INSERT INTO conversations (id, title) VALUES (?, ?)",
+                    (conversation_id, title),
+                )
+            elif exists["title"] == "New conversation":
+                conn.execute(
+                    "UPDATE conversations SET title = ? WHERE id = ?",
+                    (user_text.strip()[:48] or "New conversation", conversation_id),
+                )
+            rows = conn.execute(
+                """
+                SELECT role, content FROM messages
+                WHERE conversation_id = ?
+                ORDER BY seq DESC, created_at DESC
+                LIMIT ?
+                """,
+                (conversation_id, active_cfg.max_history_messages),
+            ).fetchall()
+            history = [dict(r) for r in reversed(rows)]
+
+        stop_event = threading.Event()
+        active_tasks[conversation_id] = False
+        active_stop_events[conversation_id] = stop_event
+
+        async def event_gen():
+            t0 = time.perf_counter()
+            try:
+                engine = getattr(client, "engine", None)
+                if engine is not None and hasattr(engine, "can_stream_direct"):
+                    yield _sse_event("status", {"phase": "retrieving", "mode": getattr(engine, "mode", "")})
+                    memories = list_memories(db_path=active_cfg.db_path)
+                    passages = []
+                    try:
+                        chat_attachments = list_documents(
+                            conversation_id=conversation_id, db_path=active_cfg.db_path
+                        )
+                        if chat_attachments:
+                            passages = get_conversation_passages(
+                                conversation_id, query=user_text, limit=4, db_path=active_cfg.db_path
+                            )
+                        else:
+                            # Only auto-query global library when user references docs/notes
+                            # (prevents unrelated PDFs from bloating prompt prefill & polluting answers).
+                            lower_q = user_text.lower()
+                            if any(
+                                kw in lower_q
+                                for kw in ("document", "pdf", "note", "notes", "library", "meeting", "according to", "saved")
+                            ):
+                                passages = search_documents(
+                                    user_text,
+                                    limit=2,
+                                    conversation_id=None,
+                                    include_global=False,
+                                    db_path=active_cfg.db_path,
+                                )
+                    except Exception:
+                        passages = []
+
+                    registry = build_tool_registry(
+                        db_path=active_cfg.db_path,
+                        files_dir=active_cfg.files_dir,
+                        conversation_id=conversation_id,
+                    )
+                    messages = assemble_messages(
+                        tool_descriptions=describe_tools(registry),
+                        history=history,
+                        user_text=user_text,
+                        memories=memories,
+                        retrieved_passages=passages,
+                        max_history_messages=active_cfg.max_history_messages,
+                        max_context_chars=active_cfg.max_context_chars,
+                    )
+
+                    if engine.can_stream_direct(messages):
+                        from edupulse_inference.safetensors_engine import clean_latex_to_text
+
+                        task = TaskState(task_id=str(uuid.uuid4()), objective=user_text, current_step=1)
+                        _upsert_task(task, conversation_id, db_path=active_cfg.db_path)
+                        citations = [
+                            {"filename": p.get("filename", ""), "section": p.get("section", "")}
+                            for p in passages
+                        ]
+                        yield _sse_event("status", {
+                            "phase": "thinking",
+                            "mode": getattr(engine, "mode", ""),
+                            "citations": citations,
+                        })
+
+                        loop = asyncio.get_running_loop()
+                        queue: asyncio.Queue = asyncio.Queue()
+
+                        def worker() -> None:
+                            try:
+                                for delta in engine.chat_stream(
+                                    messages, temperature=0.2, stop_event=stop_event
+                                ):
+                                    loop.call_soon_threadsafe(queue.put_nowait, ("token", delta))
+                                loop.call_soon_threadsafe(queue.put_nowait, ("eof", None))
+                            except Exception as exc:
+                                loop.call_soon_threadsafe(queue.put_nowait, ("err", str(exc)))
+
+                        t_worker = threading.Thread(target=worker, daemon=True)
+                        t_worker.start()
+
+                        chunks: list[str] = []
+                        n_chunks = 0
+                        t_first: Optional[float] = None
+                        while True:
+                            kind, payload = await queue.get()
+                            if kind == "eof":
+                                break
+                            if kind == "err":
+                                raise RuntimeError(payload)
+                            if t_first is None:
+                                t_first = time.perf_counter()
+                                yield _sse_event("status", {"phase": "generating", "mode": getattr(engine, "mode", "")})
+                            chunks.append(payload)
+                            n_chunks += 1
+                            yield _sse_event("token", {"delta": payload})
+
+                        raw_answer = "".join(chunks).strip()
+                        answer = clean_latex_to_text(raw_answer) or ("(stopped)" if stop_event.is_set() else "(no output generated)")
+                        status = "cancelled" if stop_event.is_set() else "completed"
+                        task.status = status
+                        _upsert_task(task, conversation_id, result_text=answer, db_path=active_cfg.db_path)
+
+                        with connect(active_cfg.db_path) as conn:
+                            seq1 = next_message_seq(conn, conversation_id)
+                            conn.execute(
+                                "INSERT INTO messages (id, seq, conversation_id, role, content) VALUES (?, ?, ?, 'user', ?)",
+                                (str(uuid.uuid4()), seq1, conversation_id, user_text),
+                            )
+                            conn.execute(
+                                "INSERT INTO messages (id, seq, conversation_id, role, content) VALUES (?, ?, ?, 'assistant', ?)",
+                                (str(uuid.uuid4()), seq1 + 1, conversation_id, answer),
+                            )
+                            conn.execute(
+                                "UPDATE conversations SET updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                                (conversation_id,),
+                            )
+
+                        elapsed = time.perf_counter() - t0
+                        decode_s = max(0.001, time.perf_counter() - (t_first or t0))
+                        yield _sse_event("done", {
+                            "conversation_id": conversation_id,
+                            "task_id": task.task_id,
+                            "status": status,
+                            "answer": answer,
+                            "steps_used": 1,
+                            "tool_calls_used": 0,
+                            "tool_events": [],
+                            "plan": [],
+                            "pending_action": None,
+                            "citations": citations,
+                            "mode": getattr(engine, "mode", ""),
+                            "elapsed_s": round(elapsed, 2),
+                            "tokens": n_chunks,
+                            "tok_per_s": round(n_chunks / decode_s, 2) if n_chunks else 0.0,
+                        })
+                        return
+
+                # Fallback for tool commands (calculator/search/save_note) or HTTP backends
+                yield _sse_event("status", {"phase": "thinking"})
+                res = await _handle_message(conversation_id, user_text)
+                res["elapsed_s"] = round(time.perf_counter() - t0, 2)
+                yield _sse_event("done", res)
+            except Exception as exc:
+                yield _sse_event("error", {"error": str(exc)})
+            finally:
+                stop_event.set()
+                active_stop_events.pop(conversation_id, None)
+                active_tasks.pop(conversation_id, None)
+
+        return StreamingResponse(
+            event_gen(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "Connection": "keep-alive",
+                "X-Accel-Buffering": "no",
+            },
+        )
+
     @app.post("/api/conversations/{conversation_id}/cancel")
     async def cancel_conversation_run(conversation_id: str):
         active_tasks[conversation_id] = True
+        ev = active_stop_events.get(conversation_id)
+        if ev is not None:
+            ev.set()
         return {"cancel_requested": True, "conversation_id": conversation_id}
 
     # Convenience compatibility endpoint matching Section 28
@@ -431,6 +681,112 @@ def create_app(
             backups_dir=active_cfg.backups_dir,
         )
         return {"backup_path": str(snapshot)}
+
+    # --- Forge Phase 1 API (Section 13.2) ---
+    from pydantic import BaseModel, Field
+    from app.forge.controller import (
+        get_forge_diff,
+        get_forge_events,
+        get_forge_task,
+        list_forge_tasks,
+        read_forge_artifact,
+        run_forge_build_task,
+    )
+    from app.forge.state import (
+        init_forge_db,
+        replay_task_state,
+        resolve_forge_approval,
+        transition_state,
+    )
+
+    init_forge_db(active_cfg.db_path)
+    forge_cancels: dict[str, bool] = {}
+
+    class ForgeTaskRequest(BaseModel):
+        request: str = Field(min_length=3, max_length=6000)
+        title: Optional[str] = Field(default=None, max_length=120)
+        max_repair_attempts: int = Field(default=1, ge=0, le=2)
+
+    class ForgeApprovalDecision(BaseModel):
+        approval_id: str = Field(min_length=1, max_length=100)
+        decision: str = Field(pattern="^(approve|reject)$")
+        payload_hash: Optional[str] = Field(default=None, max_length=128)
+
+    @app.get("/v1/tasks")
+    async def v1_list_tasks():
+        return {"tasks": list_forge_tasks(db_path=active_cfg.db_path)}
+
+    @app.post("/v1/tasks")
+    async def v1_create_task(body: ForgeTaskRequest):
+        task = await run_forge_build_task(
+            request_text=body.request,
+            title=body.title,
+            model=client,
+            max_repair_attempts=body.max_repair_attempts,
+            db_path=active_cfg.db_path,
+            data_dir=active_cfg.data_dir,
+            cancel_check=lambda tid: forge_cancels.get(tid, False),
+        )
+        return task
+
+    @app.get("/v1/tasks/{task_id}")
+    async def v1_get_task(task_id: str):
+        task = get_forge_task(task_id, db_path=active_cfg.db_path)
+        if task is None:
+            raise HTTPException(status_code=404, detail="Forge task not found")
+        return task
+
+    @app.get("/v1/tasks/{task_id}/events")
+    async def v1_get_task_events(task_id: str):
+        task = get_forge_task(task_id, db_path=active_cfg.db_path)
+        if task is None:
+            raise HTTPException(status_code=404, detail="Forge task not found")
+        return {
+            "task_id": task_id,
+            "events": get_forge_events(task_id, db_path=active_cfg.db_path),
+            "replay": replay_task_state(task_id, db_path=active_cfg.db_path),
+        }
+
+    @app.post("/v1/tasks/{task_id}/cancel")
+    async def v1_cancel_task(task_id: str):
+        forge_cancels[task_id] = True
+        task = get_forge_task(task_id, db_path=active_cfg.db_path)
+        if task is None:
+            raise HTTPException(status_code=404, detail="Forge task not found")
+        if task["status"] not in ("COMPLETED", "FAILED", "CANCELLED", "BUDGET_EXHAUSTED"):
+            transition_state(task_id, "CANCELLED", actor="user", db_path=active_cfg.db_path)
+        return {"cancel_requested": True, "task_id": task_id}
+
+    @app.get("/v1/tasks/{task_id}/diff")
+    async def v1_get_task_diff(task_id: str):
+        try:
+            diff_text = get_forge_diff(task_id, db_path=active_cfg.db_path)
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return {"task_id": task_id, "diff": diff_text}
+
+    @app.get("/v1/tasks/{task_id}/artifacts/{artifact_id}")
+    async def v1_get_task_artifact(task_id: str, artifact_id: str):
+        art = read_forge_artifact(task_id, artifact_id, db_path=active_cfg.db_path)
+        if art is None:
+            raise HTTPException(status_code=404, detail="Artifact not found")
+        return art
+
+    @app.post("/v1/tasks/{task_id}/approvals")
+    async def v1_resolve_approval(task_id: str, body: ForgeApprovalDecision):
+        try:
+            resolved = resolve_forge_approval(
+                task_id=task_id,
+                approval_id=body.approval_id,
+                decision=body.decision,
+                expected_payload_hash=body.payload_hash,
+                db_path=active_cfg.db_path,
+            )
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail=str(exc)) from exc
+        return {"approval": resolved}
 
     return app
 

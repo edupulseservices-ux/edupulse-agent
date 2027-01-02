@@ -88,6 +88,7 @@ CREATE INDEX IF NOT EXISTS idx_memories_key ON memories(key);
 
 CREATE TABLE IF NOT EXISTS documents (
     id TEXT PRIMARY KEY,
+    conversation_id TEXT REFERENCES conversations(id) ON DELETE CASCADE,
     original_filename TEXT NOT NULL,
     stored_filename TEXT NOT NULL,
     content_type TEXT NOT NULL,
@@ -139,6 +140,20 @@ def has_fts5(db_path: Optional[Path] = None) -> bool:
 def initialize(db_path: Optional[Path] = None) -> None:
     with connect(db_path) as conn:
         conn.executescript(SCHEMA)
+        # Safe in-place migration for existing DBs created before conversation_id scoping
+        cols = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(documents)").fetchall()
+        }
+        if "conversation_id" not in cols:
+            conn.execute(
+                "ALTER TABLE documents ADD COLUMN conversation_id TEXT "
+                "REFERENCES conversations(id) ON DELETE CASCADE"
+            )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_documents_conversation "
+            "ON documents(conversation_id)"
+        )
 
 
 def next_message_seq(conn: sqlite3.Connection, conversation_id: str) -> int:

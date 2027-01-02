@@ -7,6 +7,7 @@ Supports:
 """
 from __future__ import annotations
 
+import asyncio
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -98,7 +99,7 @@ class EduPulseInProcessClient:
     async def complete(
         self, messages: list[dict[str, str]], *, temperature: float = 0.2
     ) -> Completion:
-        text = self.engine.chat(messages, temperature=temperature)
+        text = await asyncio.to_thread(self.engine.chat, messages, temperature=temperature)
         return Completion(text=text, raw={"backend": "edupulse_local", "mode": self.engine.mode})
 
     async def health(self) -> dict[str, Any]:

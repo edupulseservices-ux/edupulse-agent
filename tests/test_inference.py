@@ -3,6 +3,7 @@ import numpy as np
 
 from edupulse_inference.engine import EduPulseInferenceEngine, sample_next_token
 from edupulse_inference.loaders import WeightFormatError, read_gguf_header, read_safetensors_header
+from edupulse_inference.safetensors_engine import clean_latex_to_text
 from edupulse_inference.tokenizer import EduPulseTokenizer
 from edupulse_inference.train import validate_jsonl_dataset
 from edupulse_inference.transformer import (
@@ -116,4 +117,29 @@ def test_safetensors_and_gguf_header_readers(tmp_path):
     bad.write_bytes(b"NOPE" + b"\x00" * 24)
     with pytest.raises(WeightFormatError):
         read_gguf_header(bad)
+
+
+def test_clean_latex_to_text():
+    raw = (
+        r"\[ I = \frac{1000 \text{ W}}{220 \text{ V}} \approx 4.54 \text{ A} \]"
+    )
+    cleaned = clean_latex_to_text(raw)
+    assert "\\" not in cleaned
+    assert "1000 W / 220 V" in cleaned
+    assert "≈ 4.54 A" in cleaned
+
+    chem = r"\text{Acid} + \text{Alcohol} \xrightarrow{\text{Conc. H}_2\text{SO}_4} \text{Ester} + \text{Water}"
+    chem_clean = clean_latex_to_text(chem)
+    assert "\\" not in chem_clean
+    assert "H₂SO₄" in chem_clean
+    assert "Acid + Alcohol" in chem_clean
+    assert "Ester + Water" in chem_clean
+
+    # Plain text passes through unchanged
+    plain = "Narendra Modi is the Prime Minister of India."
+    assert clean_latex_to_text(plain) == plain
+
+    # Fenced code blocks are preserved verbatim
+    code = "Result:\n```html\n<script>const p = /\\d+/;</script>\n```"
+    assert clean_latex_to_text(code) == code
 

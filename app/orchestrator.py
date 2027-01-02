@@ -18,7 +18,11 @@ from app.memory import list_memories
 from app.model import ModelClient
 from app.policy import check_tool_policy, create_confirmation_request
 from app.schemas import FinalAction, PlanAction, ToolAction
-from app.tools.local_search import search_documents
+from app.tools.local_search import (
+    get_conversation_passages,
+    list_documents,
+    search_documents,
+)
 from app.tools.registry import build_tool_registry, describe_tools
 
 
@@ -169,7 +173,13 @@ async def run_agent_turn(
     status_callback: Optional[Callable[[str], None]] = None,
     auto_retrieve_docs: bool = True,
 ) -> AgentTurnResult:
-    registry = tools if tools is not None else build_tool_registry(db_path=db_path, files_dir=files_dir)
+    registry = (
+        tools
+        if tools is not None
+        else build_tool_registry(
+            db_path=db_path, files_dir=files_dir, conversation_id=conversation_id
+        )
+    )
     task = TaskState(task_id=str(uuid.uuid4()), objective=user_text)
     tool_events: list[dict[str, Any]] = []
     _upsert_task(task, conversation_id, db_path=db_path)
@@ -178,7 +188,28 @@ async def run_agent_turn(
     passages = []
     if auto_retrieve_docs:
         try:
-            passages = search_documents(user_text, limit=3, db_path=db_path)
+            chat_attachments = list_documents(
+                conversation_id=conversation_id, db_path=db_path
+            )
+            if chat_attachments:
+                # Strictly prioritize files attached to THIS conversation only
+                passages = get_conversation_passages(
+                    conversation_id, query=user_text, limit=4, db_path=db_path
+                )
+            else:
+                # Only fall back to global library docs when the user references docs/notes
+                lower_q = user_text.lower()
+                if any(
+                    kw in lower_q
+                    for kw in ("document", "pdf", "note", "notes", "library", "meeting", "according to", "saved")
+                ):
+                    passages = search_documents(
+                        user_text,
+                        limit=2,
+                        conversation_id=None,
+                        include_global=False,
+                        db_path=db_path,
+                    )
         except Exception:
             passages = []
 

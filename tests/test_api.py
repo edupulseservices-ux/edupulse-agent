@@ -69,3 +69,36 @@ def test_api_health_chat_memory_and_docs(tmp_path):
         # Delete conversation cascades
         assert client.delete(f"/api/conversations/{conv['id']}").status_code == 200
         assert client.get(f"/api/conversations/{conv['id']}").status_code == 404
+
+
+def test_per_chat_file_isolation(tmp_path):
+    with _make_client(tmp_path) as client:
+        c1 = client.post("/api/conversations", json={"title": "Chat A"}).json()["id"]
+        c2 = client.post("/api/conversations", json={"title": "Chat B"}).json()["id"]
+
+        # Attach a secret file strictly to Chat A
+        up = client.post(
+            f"/api/conversations/{c1}/documents",
+            files={"file": ("secret_a.txt", b"Project Alpha budget is 42000 dollars.", "text/plain")},
+        )
+        assert up.status_code == 200
+        doc_id = up.json()["id"]
+
+        # Chat A sees its own attachment; Chat B and global library do NOT
+        assert len(client.get(f"/api/conversations/{c1}/documents").json()["documents"]) == 1
+        assert client.get(f"/api/conversations/{c2}/documents").json()["documents"] == []
+        assert client.get("/api/documents").json()["documents"] == []
+        assert client.get("/api/documents/search", params={"q": "Alpha 42000"}).json()["passages"] == []
+
+        # Searching inside Chat A finds it
+        from app.tools.local_search import get_conversation_passages
+        db_path = tmp_path / "data" / "agent.sqlite3"
+        hits_a = get_conversation_passages(c1, query="Alpha", db_path=db_path)
+        hits_b = get_conversation_passages(c2, query="Alpha", db_path=db_path)
+        assert len(hits_a) == 1
+        assert "42000" in hits_a[0]["chunk_text"]
+        assert hits_b == []
+
+        # Deleting Chat A deletes its private attachment cleanly
+        assert client.delete(f"/api/conversations/{c1}").status_code == 200
+        assert client.delete(f"/api/documents/{doc_id}").status_code == 404
